@@ -67,7 +67,8 @@
             text-align: center;
             width: 100%;
         }
-    </style>
+    
+</style>
 <style>
 
 /* HC APP UI FOUNDATION — UI ONLY; functional markup and scripts remain unchanged */
@@ -178,6 +179,40 @@ th,td{overflow-wrap:anywhere}
     box-sizing: border-box !important;
   }
 }
+/* V5: compact the fixed workshop banner on desktop so it does not dominate
+   the viewport or obstruct scrolling. Keep the image and its full width. */
+@media (min-width: 768px) {
+  #fixed-top-shell .fixed-inner {
+    max-width: 900px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  #global-header {
+    max-height: 190px !important;
+    overflow: hidden !important;
+  }
+  #app-logo {
+    width: 100% !important;
+    height: 190px !important;
+    max-height: 190px !important;
+    object-fit: cover !important;
+    object-position: center 45% !important;
+  }
+}
+@media (min-width: 1200px) {
+  #fixed-top-shell .fixed-inner {
+    max-width: 900px !important;
+  }
+  #global-header, #app-logo {
+    max-height: 170px !important;
+  }
+  #app-logo {
+    height: 170px !important;
+  }
+}
+/* On phones/tablets retain the previously tested responsive appearance. */
+
+
 </style>
 </head>
 
