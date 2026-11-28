@@ -164,6 +164,20 @@ th,td{overflow-wrap:anywhere}
     box-sizing: border-box !important;
   }
 }
+
+/* Final desktop edge alignment: remove banner-only inner gutters */
+@media (min-width: 768px) {
+  .fixed-inner {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  #global-header,
+  #app-logo {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
 </style>
 </head>
 
