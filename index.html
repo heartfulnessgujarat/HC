@@ -180,6 +180,29 @@ th,td{overflow-wrap:anywhere}
   }
 }
 </style>
+
+<style id="hc-remove-workshop-image-final">
+/* User-approved final choice: no workshop image anywhere in the app.
+   Keep the existing image element in the DOM so legacy JS references remain safe,
+   but remove its visual region and its layout footprint. */
+#global-header,
+#app-logo {
+  display: none !important;
+}
+#global-header {
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+#fixed-top-shell .fixed-inner {
+  row-gap: 0 !important;
+}
+</style>
 </head>
 
 <body class="bg-gray-50 min-h-screen flex flex-col justify-between text-xs sm:text-sm text-gray-800">
