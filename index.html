@@ -117,6 +117,66 @@ main,#main-content,.app-shell{padding-left:12px!important;padding-right:12px!imp
 }
 
 </style>
+
+<style id="hc-layout-flow-width-final">
+/* Final correction: no fixed profile overlay; align profile and page content */
+#fixed-top-shell {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  z-index: 10 !important;
+  width: 100% !important;
+}
+#fixed-top-shell .fixed-inner {
+  width: 100% !important;
+  max-width: 760px !important;
+  margin: 0 auto !important;
+  padding: 10px clamp(14px, 3vw, 24px) !important;
+  box-sizing: border-box !important;
+}
+#app-header {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+#main-container {
+  width: 100% !important;
+  max-width: 760px !important;
+  margin: 0 auto !important;
+  padding: 8px clamp(14px, 3vw, 24px) 24px !important;
+  box-sizing: border-box !important;
+}
+main#main-content {
+  padding-top: 8px !important;
+}
+/* Remove the old reserved space that was intended for the banner/header */
+#main-container[style*="padding-top"] {
+  padding-top: 8px !important;
+}
+/* The profile and resource cards should share a predictable centered measure */
+#dashboard-screen,
+#dashboard-screen > .max-w-md,
+#dashboard-screen .max-w-md {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+#resources-container,
+#resources-container > div {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 600px) {
+  #fixed-top-shell .fixed-inner,
+  #main-container {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+}
+</style>
+
 </head>
 
 <body class="bg-gray-50 min-h-screen flex flex-col justify-between text-xs sm:text-sm text-gray-800">
@@ -518,12 +578,12 @@ main,#main-content,.app-shell{padding-left:12px!important;padding-right:12px!imp
             const shellEl = document.getElementById("fixed-top-shell");
             const mainEl = document.getElementById("main-container");
             if (!shellEl || !mainEl) return;
-            if (shellEl.classList.contains("hidden") ||
-                shellEl.style.position === "relative") {
-                mainEl.style.paddingTop = "8px";
-            } else {
-                mainEl.style.paddingTop = (shellEl.offsetHeight + 10) + "px";
-            }
+            // Profile is in normal document flow; it must never cover dashboard content.
+            shellEl.style.position = "relative";
+            shellEl.style.top = "auto";
+            shellEl.style.left = "auto";
+            shellEl.style.right = "auto";
+            mainEl.style.paddingTop = "8px";
         }
 
         function setFixedHeaderVisibility(isLoggedIn) {
@@ -533,22 +593,13 @@ main,#main-content,.app-shell{padding-left:12px!important;padding-right:12px!imp
             if (!shellEl || !profileHeader) return;
 
             const showProfile = !!(isLoggedIn && currentActiveUser);
-            if (showProfile) {
-                profileHeader.classList.remove("hidden");
-                shellEl.classList.remove("hidden");
-                shellEl.style.position = "fixed";
-                shellEl.style.top = "0";
-                shellEl.style.left = "0";
-                shellEl.style.right = "0";
-            } else {
-                profileHeader.classList.add("hidden");
-                shellEl.classList.add("hidden");
-            }
-            if (mainEl) {
-                mainEl.style.paddingTop = showProfile
-                    ? (shellEl.offsetHeight + 10) + "px"
-                    : "8px";
-            }
+            profileHeader.classList.toggle("hidden", !showProfile);
+            shellEl.classList.toggle("hidden", !showProfile);
+            shellEl.style.position = "relative";
+            shellEl.style.top = "auto";
+            shellEl.style.left = "auto";
+            shellEl.style.right = "auto";
+            if (mainEl) mainEl.style.paddingTop = "8px";
         }
 
         function isFacilitatorRoleValue(roleVal) {
