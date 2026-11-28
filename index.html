@@ -129,6 +129,27 @@ th,td{overflow-wrap:anywhere}
 }
 
 </style>
+<style id="hc-login-banner-flow-fix">
+/* Login-only banner: preserve the image's full proportions and keep it in page flow. */
+#fixed-top-shell:has(#global-header:not(.hidden)) {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+}
+#global-header {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+#app-logo {
+  width: min(100%, 240px) !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+</style>
 </head>
 
 <body class="bg-gray-50 min-h-screen flex flex-col justify-between text-xs sm:text-sm text-gray-800">
@@ -533,7 +554,8 @@ th,td{overflow-wrap:anywhere}
             const shellEl = document.getElementById("fixed-top-shell");
             const mainEl = document.getElementById("main-container");
             if (!shellEl || !mainEl) return;
-            if (shellEl.classList.contains("hidden")) {
+            if (shellEl.classList.contains("hidden") ||
+                shellEl.style.position === "relative") {
                 mainEl.style.paddingTop = "8px";
             } else {
                 mainEl.style.paddingTop = (shellEl.offsetHeight + 10) + "px";
@@ -552,6 +574,13 @@ th,td{overflow-wrap:anywhere}
             const logoIsAvailable = !!(logoElement && logoElement.getAttribute("src"));
             const showLoginImage = !isLoggedIn && logoIsAvailable;
             const showProfile = !!(isLoggedIn && currentActiveUser);
+
+            // Login banner stays in normal document flow, so it cannot cover the login form.
+            // The profile card remains fixed only after authentication.
+            shellEl.style.position = showLoginImage ? "relative" : "fixed";
+            shellEl.style.top = showLoginImage ? "auto" : "0";
+            shellEl.style.left = showLoginImage ? "auto" : "0";
+            shellEl.style.right = showLoginImage ? "auto" : "0";
 
             if (showLoginImage) logoContainer.classList.remove("hidden");
             else logoContainer.classList.add("hidden");
