@@ -128,6 +128,42 @@ th,td{overflow-wrap:anywhere}
  main,#main-content{padding:0!important;max-width:100%!important}
 }
 
+
+/* Desktop alignment correction — intentionally inactive on mobile/tablet widths */
+@media (min-width: 768px) {
+  .fixed-inner,
+  #main-container {
+    width: 100% !important;
+    max-width: 800px !important;
+    box-sizing: border-box !important;
+  }
+
+  #main-container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  #login-screen,
+  #first-login-screen {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+
+  #dashboard-screen {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+
+  #dashboard-screen > .bg-gradient-to-r,
+  #dashboard-screen > .bg-white,
+  #resources-container {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+}
 </style>
 </head>
 
