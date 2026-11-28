@@ -222,7 +222,7 @@ th,td{overflow-wrap:anywhere}
     <div id="fixed-top-shell" class="hidden">
         <div class="fixed-inner space-y-1.5">
             <div id="global-header" class="bg-white rounded-lg shadow-sm overflow-hidden flex justify-center w-full hidden">
-                <img id="app-logo" src="" alt="Workshop banner" class="block" />
+                
             </div>
             <div id="app-header" class="bg-blue-50 border border-blue-200 text-blue-900 shadow-sm rounded-lg p-2 flex items-start justify-between w-full gap-2 hidden">
                 <div id="header-user-info" class="text-[11px] leading-snug overflow-hidden">
@@ -381,7 +381,8 @@ th,td{overflow-wrap:anywhere}
 
         <!-- SCREEN 2: DASHBOARD VIEW -->
         <div id="dashboard-screen" class="hidden space-y-2 mt-1">
-            <div class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm rounded-lg py-2 px-3 text-center">
+            <div id="hc-workshop-title-panel" class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm rounded-lg py-2 px-3 text-center">
+                <img id="app-logo" src="" alt="Workshop logo" class="block" />
                 <h2 id="workshop-title-display" class="text-xs sm:text-sm font-bold"></h2>
                 <div id="workshop-subtitle-display" class="text-[11px] sm:text-xs font-medium text-purple-200 mt-0.5"></div>
             </div>
@@ -3008,6 +3009,46 @@ th,td{overflow-wrap:anywhere}
             // Country and State / Province are free-text fields.
         }
     </script>
+<style>
+
+/* V6: retain the original image as a small square logo in the dashboard title.
+   No cropping/stretching of the image; keep the title/resources aligned. */
+#fixed-top-shell { display:none !important; }
+#hc-workshop-title-panel {
+  position:relative !important;
+  min-height:54px;
+  padding-left:64px !important;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+#hc-workshop-title-panel #app-logo {
+  position:absolute !important;
+  left:10px !important;
+  top:50% !important;
+  transform:translateY(-50%) !important;
+  width:42px !important;
+  height:42px !important;
+  max-width:42px !important;
+  max-height:42px !important;
+  object-fit:contain !important;
+  border-radius:6px !important;
+  margin:0 !important;
+}
+#hc-workshop-title-panel #workshop-title-display,
+#hc-workshop-title-panel #workshop-subtitle-display {
+  width:100%;
+  text-align:center;
+}
+@media (max-width:480px) {
+  #hc-workshop-title-panel { padding-left:58px !important; padding-right:8px !important; }
+  #hc-workshop-title-panel #app-logo {
+    width:38px !important;height:38px !important;max-width:38px !important;max-height:38px !important;
+    left:8px !important;
+  }
+}
+
+</style>
 </body>
 
 </html>
