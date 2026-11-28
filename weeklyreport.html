@@ -137,7 +137,7 @@ img{max-width:100%}
 #fixed-top-shell{background:rgba(248,250,255,.96)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #dbe3f2!important;box-shadow:0 5px 22px rgba(20,30,60,.08)!important}
 .fixed-inner{width:100%;max-width:760px!important;padding:10px 16px!important}
 #fixed-banner-wrap,#global-header{border-radius:14px!important;box-shadow:0 4px 18px rgba(24,39,75,.08)!important}
-#fixed-app-logo,#app-logo{height:clamp(86px,16vw,176px)!important;max-height:176px!important;object-fit:cover!important;object-position:center!important}
+
 #fixed-profile-info,#header-user-info{font-size:clamp(12px,1.2vw,14px)!important;line-height:1.5!important}
 #app-header,.bg-blue-50.border-blue-200{border-radius:14px!important;background:linear-gradient(135deg,#f0f4ff,#f8faff)!important;border-color:#d9e2ff!important;box-shadow:0 3px 12px rgba(40,60,120,.05)!important}
 main,#main-content,#main-container,.app-shell{width:100%;max-width:760px!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(14px,3vw,24px)!important;padding-right:clamp(14px,3vw,24px)!important;box-sizing:border-box}
@@ -159,11 +159,11 @@ th,td{overflow-wrap:anywhere}
  #main-content{padding-top:210px!important}
  #login-screen,#first-login-screen{margin-top:20px}
  .fixed-inner{max-width:960px!important}
- #fixed-app-logo,#app-logo{height:clamp(130px,17vw,190px)!important}
+ 
 }
 @media(max-width:480px){
  .fixed-inner{padding:7px 10px!important}
- #fixed-app-logo,#app-logo{height:clamp(78px,24vw,112px)!important}
+ 
  main,#main-content,.app-shell{padding-left:12px!important;padding-right:12px!important}
  main#main-content{padding-top:clamp(145px,42vw,190px)!important}
  #panel-form,#panel-records{padding:14px!important}
@@ -183,10 +183,7 @@ th,td{overflow-wrap:anywhere}
     <!-- Fixed Top Banner Image + Participant Profile Card + Back to Main Screen -->
     <div id="fixed-top-shell">
         <div class="fixed-inner space-y-1.5">
-            <div id="fixed-banner-wrap" class="bg-white rounded-lg shadow-sm overflow-hidden flex w-full hidden">
-                <img id="fixed-app-logo" src="" alt="App Logo" class="block w-full" style="width:100%; height:140px; max-height:140px; object-fit:cover; object-position:center;" />
-            </div>
-            <div class="bg-blue-50 border border-blue-200 text-blue-900 shadow-sm rounded-lg p-2 flex items-start justify-between gap-2">
+<div class="bg-blue-50 border border-blue-200 text-blue-900 shadow-sm rounded-lg p-2 flex items-start justify-between gap-2">
                 <div id="fixed-profile-info" class="text-[11px] leading-snug overflow-hidden">
                     <!-- Populated dynamically via JS -->
                 </div>
@@ -1074,3 +1071,13 @@ th,td{overflow-wrap:anywhere}
     </script>
 </body>
 </html>
+<style id="hc-form-width-image-final">
+/* Final shared form layout: aligned with the tested Weekly Report width */
+#fixed-top-shell .fixed-inner { width: min(660px, calc(100% - 24px)) !important; max-width: 660px !important; margin-left: auto !important; margin-right: auto !important; }
+#fixed-top-shell { height: auto !important; min-height: 0 !important; }
+#fixed-banner-wrap, #fixed-app-logo, #app-logo { display: none !important; }
+main#main-content, #main-content { width: min(660px, calc(100% - 24px)) !important; max-width: 660px !important; margin-left: auto !important; margin-right: auto !important; }
+@media (max-width: 600px) {
+ #fixed-top-shell .fixed-inner, main#main-content, #main-content { width: calc(100% - 24px) !important; max-width: none !important; }
+}
+</style>
