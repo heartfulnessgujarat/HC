@@ -306,7 +306,7 @@ const $=id=>document.getElementById(id);
 let workshopId='',participants={},recordingRoot={},selfRoot={},selfLegacyRoot={},weeklyRoot={},mentorRoot=[];
 let curveChart=null,recommendChart=null,selectedKey='';
 let curveGraphWidth=900,curveGraphHeight=620,activeGraphCanvas=null,activeGraphParent=null,activeGraphChart=null;
- const barValueLabels={id:'barValueLabels',afterDatasetsDraw(chart){const ctx=chart.ctx;ctx.save();ctx.font='bold 12px Arial';ctx.fillStyle='#243047';ctx.textAlign='center';ctx.textBaseline='bottom';chart.data.datasets.forEach((dataset,datasetIndex)=>{const meta=chart.getDatasetMeta(datasetIndex);if(!meta||meta.hidden)return;meta.data.forEach((bar,index)=>{const raw=dataset.data[index];if(raw===null||raw===undefined||raw===''||!Number.isFinite(Number(raw)))return;const value=Number(raw);const x=bar.x;let y=bar.y-7;if(y<chart.chartArea.top+2)y=bar.y+15;ctx.fillText(String(value),x,y);});});ctx.restore();}};
+ const barValueLabels={id:'barValueLabels',afterDatasetsDraw(chart){const ctx=chart.ctx;ctx.save();ctx.font='bold 11px Arial';ctx.fillStyle='#243047';ctx.textAlign='center';ctx.textBaseline='bottom';chart.data.datasets.forEach((dataset,datasetIndex)=>{const meta=chart.getDatasetMeta(datasetIndex);if(!meta||meta.hidden)return;meta.data.forEach((bar,index)=>{const raw=dataset.data[index];if(raw===null||raw===undefined||raw===''||!Number.isFinite(Number(raw)))return;const value=Number(raw);const count=Array.isArray(dataset.ratingCounts)?dataset.ratingCounts[index]:null;const valueText=(Number.isInteger(value)?String(value):value.toFixed(1))+(count!==null&&count!==undefined?' (n='+count+')':'');const x=bar.x;let y=bar.y-7;if(y<chart.chartArea.top+2)y=bar.y+15;ctx.fillText(valueText,x,y);});});ctx.restore();}};
 const reportQuery=new URLSearchParams(location.search);
 const fullView=true;
 document.body.classList.add('full-view');
@@ -448,19 +448,44 @@ function renderSelected(){
    ['Reflection',x=>'<div class="details">'+safe(x.r.reflections||x.r.reflection||x.r.weekly_reflection||x.r.journey_reflection||x.r.description||x.r.report||'No reflection text recorded.')+'</div>']
   ],'weekly-report-table');
  const graphFeedback=allFeedback.filter(x=>submitted(x.fb));
- const curveLabels=[],curveData=[];graphFeedback.forEach(x=>curveEntries(x.fb).forEach(c=>{curveLabels.push((x.fb.mentor_name||x.fb.mentor_id||'Mentor')+' · '+(x.rec.r.module_name||x.rec.key)+' · '+c.key);curveData.push(c.value);}));
+ // Consolidate every submitted mentor assessment against the same recording submission.
+ // The X-axis now has one category per recording (Module + Section), not one per mentor.
+ const curveTopics=[
+  {key:'Responsiveness to chat',label:'Responsiveness to Chat',color:'#3b82f6'},
+  {key:'Concept Clarity',label:'Concept Clarity',color:'#ef4444'},
+  {key:'Walking the Talk',label:'Walking the Talk',color:'#f59e0b'}
+ ];
+ const recordingGroupMap=new Map();
+ graphFeedback.forEach(item=>{
+  const recordingKey=String(item.rec&&item.rec.key||'');
+  if(!recordingGroupMap.has(recordingKey))recordingGroupMap.set(recordingKey,{rec:item.rec,feedback:[]});
+  recordingGroupMap.get(recordingKey).feedback.push(item.fb);
+ });
+ const recordingGroups=Array.from(recordingGroupMap.values());
+ const curveLabels=recordingGroups.map(group=>moduleSectionLabel(
+  group.rec.r.module_name||group.rec.r.module_number,
+  group.rec.r.section,
+  group.rec.key
+ ).replace(', ','\n'));
+ const curveDatasets=curveTopics.map(topic=>{
+  const values=[],ratingCounts=[];
+  recordingGroups.forEach(group=>{
+   const scores=[];
+   group.feedback.forEach(feedback=>{
+    const entry=curveEntries(feedback).find(item=>item.key===topic.key);
+    if(entry&&Number.isFinite(Number(entry.value)))scores.push(Number(entry.value));
+   });
+   ratingCounts.push(scores.length);
+   values.push(scores.length?Number((scores.reduce((sum,value)=>sum+value,0)/scores.length).toFixed(2)):null);
+  });
+  return {label:topic.label,data:values,ratingCounts,backgroundColor:topic.color,borderColor:topic.color,borderWidth:1,borderRadius:3,maxBarThickness:54};
+ });
  const curveCanvas=$('curveChart');
- curveGraphWidth=Math.max(window.innerWidth-28,curveLabels.length*82,900);
- // Measure the longest complete tick label and allocate enough chart height for it
- // when rotated vertically. This avoids clipping long mentor names/topics.
- const labelMeasureCanvas=document.createElement('canvas');
- const labelMeasureContext=labelMeasureCanvas.getContext('2d');
- labelMeasureContext.font='12px Arial';
- const longestCurveLabelWidth=(curveLabels.length?curveLabels:['No curve-point values found'])
-   .reduce((max,label)=>Math.max(max,labelMeasureContext.measureText(String(label)).width),0);
- curveGraphHeight=Math.max(window.innerHeight-120,Math.ceil(longestCurveLabelWidth)+230,620);
+ // Short recording labels allow a compact, readable grouped chart; width grows with recording count.
+ curveGraphWidth=Math.max(window.innerWidth-28,recordingGroups.length*190,900);
+ curveGraphHeight=Math.max(window.innerHeight-120,620);
  if(fullView){curveCanvas.style.width=curveGraphWidth+'px';curveCanvas.style.maxWidth='none';}
- if(curveChart)curveChart.destroy();curveChart=new Chart(curveCanvas,{type:'bar',data:{labels:curveLabels.length?curveLabels:['No curve-point values found'],datasets:[{label:'Curve point (1–5)',data:curveData.length?curveData:[0]}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24,bottom:12}},scales:{y:{min:0,max:5,ticks:{stepSize:1}},x:{ticks:{autoSkip:false,maxRotation:90,minRotation:90,padding:8}}},plugins:{legend:{display:false}}},plugins:[barValueLabels]});
+ if(curveChart)curveChart.destroy();curveChart=new Chart(curveCanvas,{type:'bar',data:{labels:curveLabels.length?curveLabels:['No curve-point values found'],datasets:curveDatasets},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:30,bottom:14,left:8,right:8}},interaction:{mode:'index',intersect:false},scales:{y:{min:0,max:5,ticks:{stepSize:1},title:{display:true,text:'Average curve point (1–5)'}},x:{ticks:{autoSkip:false,maxRotation:0,minRotation:0,padding:8,font:{size:11}},grid:{display:false}}},plugins:{legend:{display:true,position:'top'},tooltip:{callbacks:{label(context){const dataset=context.dataset;const count=dataset.ratingCounts?dataset.ratingCounts[context.dataIndex]:0;const value=Number(context.parsed.y);return dataset.label+': '+(Number.isInteger(value)?value:value.toFixed(2))+' average ('+count+' mentor rating'+(count===1?'':'s')+')';}}}}},plugins:[barValueLabels]});
  const counts={'Recommended':0,'Need Improvement':0,'Not Recommended':0};
  graphFeedback.forEach(x=>{const v=norm(recommendation(x.fb));if(v.includes('not recommend'))counts['Not Recommended']++;else if(v.includes('need')||v.includes('improve')||v.includes('practice'))counts['Need Improvement']++;else if(v.includes('recommend'))counts['Recommended']++;});
  if(recommendChart)recommendChart.destroy();recommendChart=new Chart($('recommendChart'),{type:'bar',data:{labels:Object.keys(counts),datasets:[{label:'Mentor responses',data:Object.values(counts)}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}},plugins:[barValueLabels]});
