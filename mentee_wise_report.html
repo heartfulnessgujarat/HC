@@ -15,11 +15,7 @@ header .wrap,main{max-width:1100px;margin:auto}h1{font-size:22px;margin:0 0 6px}
 .report-toolbar{position:fixed;top:10px;right:12px;z-index:99999;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0;padding:0;flex-wrap:wrap;pointer-events:none}
 .report-toolbar button{pointer-events:auto;background:#ffdf00;color:#202020;border:1px solid #e0b800;border-radius:8px;padding:10px 15px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px #17255435}
 .report-toolbar button:hover{background:#ffd000}
-#reportViewButton,#reportViewButton:link,#reportViewButton:visited,#reportViewButton:active{background:#ffdf00!important;background-color:#ffdf00!important;background-image:none!important;color:#202020!important;border:1px solid #e0b800!important;font-weight:800!important;box-shadow:0 4px 14px #17255435!important}
-#reportViewButton:hover{background:#ffd000!important;background-color:#ffd000!important;background-image:none!important;color:#202020!important}
 body.full-view .selector{grid-template-columns:minmax(220px,1fr) auto auto;align-items:center}
-body.full-view #reportViewButton{white-space:nowrap;align-self:center}
-@media(max-width:720px){body.full-view .selector{grid-template-columns:1fr}body.full-view #reportViewButton{width:100%}}
 body.full-view header .wrap,body.full-view main{max-width:none;width:100%}
 body.full-view main{padding:22px 28px}
 body.full-view .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -142,6 +138,32 @@ th,td{overflow-wrap:anywhere}
 }
 </style>
 
+
+<style id="hc-report-expanded-default">
+/* Expanded report is now the default desktop presentation. */
+@media (min-width: 768px) {
+  body { font-size: 16px !important; }
+  header { padding: 28px 24px !important; }
+  h1 { font-size: 30px !important; line-height: 1.2 !important; }
+  header p { font-size: 17px !important; }
+  main { padding: 22px 0 !important; }
+  .panel { padding: 22px !important; margin-bottom: 18px !important; }
+  .selector { grid-template-columns: minmax(280px, 1fr) auto; gap: 18px !important; }
+  label { font-size: 14px !important; margin-bottom: 9px !important; }
+  select, button { font-size: 16px !important; padding: 12px 14px !important; }
+  .status, .muted { font-size: 14px !important; }
+  .person h2 { font-size: 23px !important; }
+  .pill { font-size: 13px !important; padding: 6px 11px !important; }
+  h3 { font-size: 19px !important; margin-bottom: 15px !important; }
+  table { font-size: 14px !important; }
+  th, td { padding: 12px 11px !important; }
+  .empty { font-size: 14px !important; padding: 22px !important; }
+  .details { font-size: 15px !important; max-width: none !important; }
+  .chartbox { height: 420px !important; }
+  body.full-view .chartbox { height: 540px !important; }
+}
+</style>
+
 </head>
 <body>
 <header><div class="wrap"><h1>Mentee Report Card</h1><p>Consolidated submissions and mentor feedback · Read-only report</p></div></header>
@@ -161,9 +183,6 @@ th,td{overflow-wrap:anywhere}
   </div>
 </div>
 <div id="report" hidden>
-  <div class="report-toolbar">
-    <button type="button" id="reportViewButton" style="background:#ffdf00!important;background-color:#ffdf00!important;background-image:none!important;color:#202020!important;border:1px solid #e0b800!important;box-shadow:0 4px 14px #17255435!important">View Full Screen</button>
-  </div>
   <section class="panel person"><div><h2 id="menteeName"></h2><div class="muted" id="menteeMeta"></div></div><span class="pill">Mentee Report Card</span></section>
   <div class="grid">
     <section class="panel"><h3>1. Recording Link Submissions</h3><div id="recordings"></div></section>
@@ -192,9 +211,9 @@ let workshopId='',participants={},recordingRoot={},selfRoot={},selfLegacyRoot={}
 let curveChart=null,recommendChart=null,selectedKey='';
  const barValueLabels={id:'barValueLabels',afterDatasetsDraw(chart){const ctx=chart.ctx;ctx.save();ctx.font='bold 12px Arial';ctx.fillStyle='#243047';ctx.textAlign='center';ctx.textBaseline='bottom';chart.data.datasets.forEach((dataset,datasetIndex)=>{const meta=chart.getDatasetMeta(datasetIndex);if(!meta||meta.hidden)return;meta.data.forEach((bar,index)=>{const raw=dataset.data[index];if(raw===null||raw===undefined||raw===''||!Number.isFinite(Number(raw)))return;const value=Number(raw);const x=bar.x;let y=bar.y-7;if(y<chart.chartArea.top+2)y=bar.y+15;ctx.fillText(String(value),x,y);});});ctx.restore();}};
 const reportQuery=new URLSearchParams(location.search);
-const fullView=reportQuery.get('view')==='full';
-const dashboardReturnUrl=reportQuery.get('return_url')||'';
-if(fullView){document.body.classList.add('full-view');document.title='Full-Screen Mentee Report Card';}
+const fullView=true;
+document.body.classList.add('full-view');
+document.title='Mentee Report Card';
 function safe(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function obj(v){return v&&typeof v==='object'?v:{};}
 function norm(v){return String(v||'').trim().toLowerCase();}
@@ -325,54 +344,6 @@ async function loadData(){
 }
 $('menteeSelect').addEventListener('change',()=>{selectedKey=$('menteeSelect').value;if(selectedKey)renderSelected();else $('report').hidden=true;});
 $('refreshBtn').addEventListener('click',loadData);
-// Apply the yellow CTA styling directly as well as through CSS. This keeps
-// the button visually consistent if embedded-page styles or cached CSS differ.
-function applyReportActionButtonStyle(){
- const btn=$('reportViewButton');
- if(!btn)return;
- btn.style.setProperty('background','#ffdf00','important');
- btn.style.setProperty('background-color','#ffdf00','important');
- btn.style.setProperty('background-image','none','important');
- btn.style.setProperty('color','#202020','important');
- btn.style.setProperty('border','1px solid #e0b800','important');
- btn.style.setProperty('font-weight','800','important');
- btn.style.setProperty('box-shadow','0 4px 14px #17255435','important');
- btn.style.setProperty('border-radius','8px','important');
-}
-applyReportActionButtonStyle();
-
-$('reportViewButton').addEventListener('click',()=>{
- if(fullView){
-  // The dashboard's login/session is stored in sessionStorage, which is tab-specific.
-  // Return to the already-authenticated dashboard tab instead of loading index.html
-  // in this new tab (which would appear logged out).
-  try{
-   if(window.opener && !window.opener.closed){
-    window.opener.focus();
-    window.close();
-    return;
-   }
-  }catch(e){/* use URL fallback below if opener access is unavailable */}
-  if(dashboardReturnUrl){location.href=dashboardReturnUrl;return;}
-  const fallback=new URL('index.html',location.href);fallback.searchParams.set('role','facilitator');fallback.hash=workshopId;location.href=fallback.href;return;
- }
- if(!selectedKey){$('error').textContent='Please select a mentee before opening the full-screen report.';return;}
- const target=new URL('mentee_wise_report.html',location.href);
- target.searchParams.set('workshop_id',workshopId);
- target.searchParams.set('mentee_key',selectedKey);
- target.searchParams.set('view','full');
- let returnUrl=dashboardReturnUrl;
- if(!returnUrl){try{returnUrl=window.parent.location.href;}catch(e){returnUrl='';}}
- if(returnUrl)target.searchParams.set('return_url',returnUrl);
- window.open(target.href,'_blank');
-});
-if(fullView){
- $('reportViewButton').textContent='Back to Mentor Dashboard';
- applyReportActionButtonStyle();
- const selector=$('refreshBtn').parentElement;
- // Place Back immediately beside Refresh Report in the report controls panel.
- selector.appendChild($('reportViewButton'));
-}
 $('closeSelfFeedback').addEventListener('click',()=>$('selfFeedbackModal').hidden=true);
 $('selfFeedbackModal').addEventListener('click',e=>{if(e.target===$('selfFeedbackModal'))$('selfFeedbackModal').hidden=true;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('selfFeedbackModal').hidden=true;});
