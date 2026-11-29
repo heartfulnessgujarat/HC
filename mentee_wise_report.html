@@ -381,7 +381,21 @@ function curveEntries(r){
 }
 function mentorDisplayName(item){
  const r=item&&item.fb||{};
- return String(r.mentor_name||r.reviewer_name||r.facilitator_name||r.mentor_id||'Mentor').trim();
+ let name=String(r.mentor_name||r.reviewer_name||r.facilitator_name||r.mentor_id||'Mentor').trim();
+ let role=String(r.mentor_role||r.reviewer_role||r.facilitator_role||r.user_role||r.role||r.designation||'').trim();
+ // Older submissions may store the role as a suffix inside the display name.
+ const suffix=name.match(/\s*\(\s*(Trainee\s+Mentor|Mentor)\s*\)\s*$/i);
+ if(suffix){
+  if(!role)role=suffix[1];
+  name=name.slice(0,suffix.index).trim();
+ }
+ if(role){
+  const normalized=role.replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
+  if(/trainee\s*mentor/i.test(normalized))role='Trainee Mentor';
+  else if(/^mentor$/i.test(normalized))role='Mentor';
+  else role=normalized;
+ }
+ return role?name+'\n'+role:name;
 }
 function openRecordingGraph(sourceItem,allFeedback){
  const modal=$('recordingGraphModal'),host=$('recordingGraphChartHost');
@@ -439,7 +453,7 @@ function openRecordingGraph(sourceItem,allFeedback){
   options:{
    responsive:true,
    maintainAspectRatio:false,
-   layout:{padding:{top:62,bottom:12,left:10,right:10}},
+   layout:{padding:{top:92,bottom:12,left:10,right:10}},
    interaction:{mode:'index',intersect:false},
    scales:{
     y:{min:0,max:5,ticks:{stepSize:1},title:{display:true,text:'Curve Point (1–5)'}},
@@ -453,15 +467,18 @@ function openRecordingGraph(sourceItem,allFeedback){
      font:{size:11},
      callback(value){
       const label=String(this.getLabelForValue(value)||'');
-      const words=label.split(/\s+/).filter(Boolean);
+      const sections=label.split('\n');
       const lines=[];
-      let line='';
-      words.forEach(word=>{
-       const candidate=line?line+' '+word:word;
-       if(candidate.length>18&&line){lines.push(line);line=word;}
-       else line=candidate;
+      sections.forEach(section=>{
+       const words=section.split(/\s+/).filter(Boolean);
+       let line='';
+       words.forEach(word=>{
+        const candidate=line?line+' '+word:word;
+        if(candidate.length>22&&line){lines.push(line);line=word;}
+        else line=candidate;
+       });
+       if(line)lines.push(line);
       });
-      if(line)lines.push(line);
       return lines;
      }
     },grid:{display:false}}
