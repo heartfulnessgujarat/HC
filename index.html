@@ -27,7 +27,7 @@
         .fixed-inner,
         #main-container {
             width: 100%;
-            max-width: 520px;
+            max-width: 1600px;
             margin-left: auto;
             margin-right: auto;
             box-sizing: border-box;
@@ -75,12 +75,12 @@ button{border-radius:10px;transition:background-color .16s ease,box-shadow .16s 
 button:not(:disabled):active{transform:translateY(1px)}
 img{max-width:100%}
 #fixed-top-shell{background:rgba(248,250,255,.96)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #dbe3f2!important;box-shadow:0 5px 22px rgba(20,30,60,.08)!important}
-.fixed-inner{width:100%;max-width:760px!important;padding:10px 16px!important}
+.fixed-inner{width:100%;max-width:1600px!important;padding:10px 16px!important}
 #fixed-banner-wrap,#global-header{border-radius:14px!important;box-shadow:0 4px 18px rgba(24,39,75,.08)!important}
 #fixed-app-logo,
 #fixed-profile-info,#header-user-info{font-size:clamp(12px,1.2vw,14px)!important;line-height:1.5!important}
 #app-header,.bg-blue-50.border-blue-200{border-radius:14px!important;background:linear-gradient(135deg,#f0f4ff,#f8faff)!important;border-color:#d9e2ff!important;box-shadow:0 3px 12px rgba(40,60,120,.05)!important}
-main,#main-content,#main-container,.app-shell{width:100%;max-width:760px!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(14px,3vw,24px)!important;padding-right:clamp(14px,3vw,24px)!important;box-sizing:border-box}
+main,#main-content,#main-container,.app-shell{width:100%;max-width:1600px!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(14px,3vw,24px)!important;padding-right:clamp(14px,3vw,24px)!important;box-sizing:border-box}
 main#main-content{padding-top:clamp(165px,22vw,205px)!important}
 #main-container{padding-top:12px!important}
 .bg-white.rounded-lg.shadow-md,.bg-white.rounded-lg.shadow-lg,.card-box,#panel-form,#panel-records,.report-card,.section-card{border:1px solid var(--hc-line)!important;border-radius:var(--hc-radius)!important;box-shadow:var(--hc-shadow)!important}
@@ -95,10 +95,10 @@ table{max-width:100%}
 th,td{overflow-wrap:anywhere}
 @media(min-width:768px){
  body{font-size:15px!important}
- main,#main-content,.app-shell{max-width:960px!important}
+ main,#main-content,.app-shell{max-width:1600px!important}
  #main-content{padding-top:210px!important}
  #login-screen,#first-login-screen{margin-top:20px}
- .fixed-inner{max-width:960px!important}
+ .fixed-inner{max-width:1600px!important}
  #fixed-app-logo,
 }
 @media(max-width:480px){
@@ -130,7 +130,7 @@ main,#main-content,.app-shell{padding-left:12px!important;padding-right:12px!imp
 }
 #fixed-top-shell .fixed-inner {
   width: 100% !important;
-  max-width: 760px !important;
+  max-width: 1600px !important;
   margin: 0 auto !important;
   padding: 10px clamp(14px, 3vw, 24px) !important;
   box-sizing: border-box !important;
@@ -142,7 +142,7 @@ main,#main-content,.app-shell{padding-left:12px!important;padding-right:12px!imp
 }
 #main-container {
   width: 100% !important;
-  max-width: 760px !important;
+  max-width: 1600px !important;
   margin: 0 auto !important;
   padding: 8px clamp(14px, 3vw, 24px) 24px !important;
   box-sizing: border-box !important;
@@ -173,6 +173,79 @@ main#main-content {
   #main-container {
     padding-left: 12px !important;
     padding-right: 12px !important;
+  }
+}
+</style>
+
+
+<style id="hc-desktop-wide-layout">
+/*
+  HC APP — DESKTOP WIDTH STANDARD
+  Desktop only (1024px and above). Mobile/tablet layout and application logic
+  are intentionally left unchanged.
+*/
+@media (min-width: 1024px) {
+  #fixed-top-shell,
+  #main-container {
+    width: 100% !important;
+  }
+
+  #fixed-top-shell .fixed-inner,
+  #main-container {
+    width: 94vw !important;
+    max-width: 1600px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+    padding-left: clamp(24px, 2vw, 36px) !important;
+    padding-right: clamp(24px, 2vw, 36px) !important;
+  }
+
+  #fixed-top-shell .fixed-inner {
+    padding-top: 16px !important;
+    padding-bottom: 16px !important;
+  }
+
+  #main-container {
+    padding-top: 24px !important;
+    padding-bottom: 36px !important;
+  }
+
+  #app-header {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  /* Keep the login and account-management forms comfortably readable. */
+  #login-screen,
+  #first-login-screen,
+  #change-password-screen,
+  #reset-password-screen,
+  #update-profile-screen {
+    width: 100% !important;
+    max-width: 760px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 30px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* The logged-in dashboard uses the full shared desktop content width. */
+  #dashboard-screen {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  #dashboard-screen > .bg-gradient-to-r,
+  #dashboard-screen > .bg-white,
+  #resources-container {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+
+  #resources-container {
+    padding: 14px 20px !important;
   }
 }
 </style>
