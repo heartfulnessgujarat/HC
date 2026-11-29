@@ -1062,7 +1062,11 @@ th,td{overflow-wrap:anywhere}
             const fixedEl = document.getElementById("fixed-top-shell");
             const mainEl = document.getElementById("main-content");
             if (fixedEl && mainEl) {
-                mainEl.style.paddingTop = (fixedEl.offsetHeight + 10) + "px";
+                // Add a little extra separation on Android/iOS only.
+                // Keep the existing desktop spacing unchanged.
+                const isMobileOrTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches || window.innerWidth <= 767;
+                const extraGap = isMobileOrTouch ? 20 : 10;
+                mainEl.style.paddingTop = (fixedEl.offsetHeight + extraGap) + "px";
             }
         }
 
