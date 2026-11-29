@@ -221,6 +221,17 @@ body.full-view .grid > .panel {
 }
 </style>
 
+<style id="hc-report-mentor-graph-column">
+#mentorFeedback .mentor-feedback-table{min-width:1040px;table-layout:fixed}
+#mentorFeedback .mentor-feedback-table th:nth-child(1),#mentorFeedback .mentor-feedback-table td:nth-child(1){width:19%}
+#mentorFeedback .mentor-feedback-table th:nth-child(2),#mentorFeedback .mentor-feedback-table td:nth-child(2){width:15%}
+#mentorFeedback .mentor-feedback-table th:nth-child(3),#mentorFeedback .mentor-feedback-table td:nth-child(3){width:10%}
+#mentorFeedback .mentor-feedback-table th:nth-child(4),#mentorFeedback .mentor-feedback-table td:nth-child(4){width:12%}
+#mentorFeedback .mentor-feedback-table th:nth-child(5),#mentorFeedback .mentor-feedback-table td:nth-child(5){width:15%}
+#mentorFeedback .mentor-feedback-table th:nth-child(6),#mentorFeedback .mentor-feedback-table td:nth-child(6){width:29%}
+#mentorFeedback .open-recording-graph{background:#0f766e;color:#fff;padding:9px 11px;white-space:nowrap;font-size:12px}
+@media(max-width:720px){#mentorFeedback .open-recording-graph{min-height:40px}}
+</style>
 
 <style id="hc-report-fullscreen-graphs">
 .graph-view-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 8px;padding:11px 18px;background:#5146e5;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer;min-height:42px}
@@ -278,6 +289,17 @@ body.graph-modal-open{overflow:hidden!important}
     </div>
   </div>
 </div>
+<div id="recordingGraphModal" class="graph-modal" hidden role="dialog" aria-modal="true" aria-labelledby="recordingGraphModalTitle">
+  <div class="graph-modal-card">
+    <div class="graph-modal-head">
+      <h2 id="recordingGraphModalTitle">Mentor Feedback Graph</h2>
+      <button type="button" id="closeRecordingGraphModal" class="graph-back-btn">Back to Report</button>
+    </div>
+    <div class="graph-modal-chart-viewport">
+      <div id="recordingGraphChartHost" class="graph-modal-chart-inner"></div>
+    </div>
+  </div>
+</div>
 <div id="report" hidden>
   <section class="panel person"><div><h2 id="menteeName"></h2><div class="muted" id="menteeMeta"></div></div><span class="pill">Mentee Report Card</span></section>
   <div class="grid">
@@ -306,6 +328,7 @@ const $=id=>document.getElementById(id);
 let workshopId='',participants={},recordingRoot={},selfRoot={},selfLegacyRoot={},weeklyRoot={},mentorRoot=[];
 let curveChart=null,recommendChart=null,selectedKey='';
 let curveGraphWidth=900,curveGraphHeight=620,activeGraphCanvas=null,activeGraphParent=null,activeGraphChart=null;
+let recordingGraphChart=null;
  const barValueLabels={id:'barValueLabels',afterDatasetsDraw(chart){const ctx=chart.ctx;ctx.save();ctx.font='bold 11px Arial';ctx.fillStyle='#243047';ctx.textAlign='center';ctx.textBaseline='bottom';chart.data.datasets.forEach((dataset,datasetIndex)=>{const meta=chart.getDatasetMeta(datasetIndex);if(!meta||meta.hidden)return;meta.data.forEach((bar,index)=>{const raw=dataset.data[index];if(raw===null||raw===undefined||raw===''||!Number.isFinite(Number(raw)))return;const value=Number(raw);const x=bar.x;let y=bar.y-7;if(y<chart.chartArea.top+2)y=bar.y+15;ctx.fillText(Number.isInteger(value)?String(value):value.toFixed(1),x,y);});});ctx.restore();}};
 const reportQuery=new URLSearchParams(location.search);
 const fullView=true;
@@ -355,6 +378,116 @@ function recommendation(r){let v=r.presentation_recommendation||r.final_recommen
 function curveEntries(r){
  const fields=[['cp_chat','Responsiveness to chat'],['cp_concept','Concept Clarity'],['cp_walking_talk','Walking the Talk']];
  return fields.reduce((found,[key,label])=>{const raw=r&&r[key];if(raw!==''&&raw!=null&&Number.isFinite(Number(raw))){const value=Number(raw);if(value>=1&&value<=5)found.push({key:label,value});}return found;},[]);
+}
+function mentorDisplayName(item){
+ const r=item&&item.fb||{};
+ return String(r.mentor_name||r.reviewer_name||r.facilitator_name||r.mentor_id||'Mentor').trim();
+}
+function openRecordingGraph(sourceItem,allFeedback){
+ const modal=$('recordingGraphModal'),host=$('recordingGraphChartHost');
+ if(!modal||!host||!sourceItem||!sourceItem.rec)return;
+ const recordingItems=(allFeedback||[]).filter(x=>String(x.rec&&x.rec.key||'')===String(sourceItem.rec.key||'')&&submitted(x.fb));
+ const topics=[
+  {key:'cp_chat',label:'Responsiveness to Chat',color:'#3b82f6'},
+  {key:'cp_concept',label:'Concept Clarity',color:'#ef4444'},
+  {key:'cp_walking_talk',label:'Walking the Talk',color:'#f59e0b'}
+ ];
+ const recordingLabel=moduleSectionLabel(
+  sourceItem.rec.r.module_name||sourceItem.rec.r.module_number,
+  sourceItem.rec.r.section,
+  sourceItem.rec.key
+ );
+ $('recordingGraphModalTitle').textContent='Mentor Feedback Graph · '+recordingLabel;
+ if(recordingGraphChart){recordingGraphChart.destroy();recordingGraphChart=null;}
+ host.innerHTML='';
+ const chartWidth=Math.max(window.innerWidth-40,recordingItems.length*150,760);
+ const chartHeight=Math.max(window.innerHeight-150,500);
+ host.style.width=chartWidth+'px';
+ host.style.height=chartHeight+'px';
+ const canvas=document.createElement('canvas');
+ canvas.setAttribute('aria-label','Mentor-wise curve point graph for '+recordingLabel);
+ host.appendChild(canvas);
+ const averages=topics.map(topic=>{
+  const values=recordingItems.map(item=>{
+   const raw=item.fb&&item.fb[topic.key];
+   const value=Number(raw);
+   return raw!==''&&raw!==null&&raw!==undefined&&Number.isFinite(value)&&value>=1&&value<=5?value:null;
+  }).filter(value=>value!==null);
+  if(!values.length)return '—';
+  const average=values.reduce((sum,value)=>sum+value,0)/values.length;
+  return average.toFixed(2).replace(/\.?0+$/,'');
+ });
+ const datasets=topics.map(topic=>({
+  label:topic.label,
+  data:recordingItems.map(item=>{
+   const raw=item.fb&&item.fb[topic.key];
+   const value=Number(raw);
+   return raw!==''&&raw!==null&&raw!==undefined&&Number.isFinite(value)&&value>=1&&value<=5?value:null;
+  }),
+  backgroundColor:topic.color,
+  borderColor:topic.color,
+  borderWidth:1,
+  borderRadius:3,
+  maxBarThickness:58,
+  categoryPercentage:0.72,
+  barPercentage:0.86
+ }));
+ recordingGraphChart=new Chart(canvas,{
+  type:'bar',
+  data:{labels:recordingItems.map(mentorDisplayName),datasets},
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   layout:{padding:{top:62,bottom:12,left:10,right:10}},
+   interaction:{mode:'index',intersect:false},
+   scales:{
+    y:{min:0,max:5,ticks:{stepSize:1},title:{display:true,text:'Curve Point (1–5)'}},
+    x:{ticks:{autoSkip:false,maxRotation:90,minRotation:90,padding:8,font:{size:11}},grid:{display:false}}
+   },
+   plugins:{
+    legend:{
+     display:true,
+     position:'top',
+     labels:{
+      padding:16,
+      boxWidth:20,
+      font:{size:11},
+      generateLabels(){
+       return topics.map((topic,index)=>({
+        text:[topic.label,'Avg: '+averages[index]],
+        fillStyle:topic.color,
+        strokeStyle:topic.color,
+        lineWidth:1,
+        hidden:false,
+        datasetIndex:index
+       }));
+      }
+     },
+     onClick(){}
+    },
+    tooltip:{
+     callbacks:{
+      filter(context){return context.parsed.y!==null&&context.parsed.y!==undefined;},
+      label(context){
+       const value=Number(context.parsed.y);
+       return context.dataset.label+': '+(Number.isInteger(value)?String(value):value.toFixed(1))+' (actual score)';
+      }
+     }
+    }
+   }
+  },
+  plugins:[barValueLabels]
+ });
+ modal.hidden=false;
+ document.body.classList.add('graph-modal-open');
+ requestAnimationFrame(()=>{if(recordingGraphChart){recordingGraphChart.resize();recordingGraphChart.update('none');}});
+}
+function closeRecordingGraph(){
+ const modal=$('recordingGraphModal'),host=$('recordingGraphChartHost');
+ if(recordingGraphChart){recordingGraphChart.destroy();recordingGraphChart=null;}
+ if(host){host.innerHTML='';host.style.width='100%';host.style.height='100%';}
+ if(modal)modal.hidden=true;
+ if(!$('graphModal')||$('graphModal').hidden)document.body.classList.remove('graph-modal-open');
 }
 function openGraphView(canvasId,title){
  const canvas=$(canvasId),modal=$('graphModal'),host=$('graphModalChartInner');
@@ -421,8 +554,13 @@ function renderSelected(){
    ['Module / Section',x=>safe(moduleSectionLabel(x.rec.r.module_name||x.rec.r.module_number,x.rec.r.section,x.rec.key))],
    ['Submitted On',x=>safe(dateVal(x.fb))],['Status',x=>statusHtml(x.fb)],
    ['View',x=>'<button type="button" class="open-mentor-feedback" data-mentor-feedback-id="'+safe(x.fid)+'">Open f/b</button>'],
+   ['View Graph',x=>'<button type="button" class="open-recording-graph" data-mentor-graph-id="'+safe(x.fid)+'">View Graph</button>'],
    ['Mentor',x=>safe(x.fb.mentor_name||x.fb.reviewer_name||x.fb.facilitator_name||x.fb.mentor_id||'Mentor')]
   ],'mentor-feedback-table');
+ $('mentorFeedback').querySelectorAll('.open-recording-graph').forEach(button=>button.addEventListener('click',()=>{
+  const item=allFeedback.find(x=>String(x.fid)===button.dataset.mentorGraphId);if(!item)return;
+  openRecordingGraph(item,allFeedback);
+ }));
  $('mentorFeedback').querySelectorAll('.open-mentor-feedback').forEach(button=>button.addEventListener('click',()=>{
   const item=allFeedback.find(x=>String(x.fid)===button.dataset.mentorFeedbackId);if(!item)return;
   const r=item.fb;
@@ -600,7 +738,8 @@ $('closeSelfFeedback').addEventListener('click',()=>$('selfFeedbackModal').hidde
 $('selfFeedbackModal').addEventListener('click',e=>{if(e.target===$('selfFeedbackModal'))$('selfFeedbackModal').hidden=true;});
 document.querySelectorAll('.graph-view-btn').forEach(button=>button.addEventListener('click',()=>openGraphView(button.dataset.graphCanvas,button.dataset.graphTitle)));
 $('closeGraphModal').addEventListener('click',closeGraphView);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){ $('selfFeedbackModal').hidden=true; closeGraphView(); }});
+$('closeRecordingGraphModal').addEventListener('click',closeRecordingGraph);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ $('selfFeedbackModal').hidden=true; closeGraphView(); closeRecordingGraph(); }});
 loadData();
 })();
 </script>
