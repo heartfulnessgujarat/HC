@@ -422,6 +422,18 @@ function openRecordingGraph(sourceItem,allFeedback){
  host.style.width=chartWidth+'px';
  host.style.height=chartHeight+'px';
 
+ const averages=topics.map(topic=>{
+  const values=recordingItems.map(item=>{
+   const raw=item.fb&&item.fb[topic.key];
+   const value=Number(raw);
+   return raw!==''&&raw!==null&&raw!==undefined&&Number.isFinite(value)&&value>=1&&value<=5?value:null;
+  }).filter(value=>value!==null);
+  // Show an average only when at least two mentors have scored this parameter.
+  if(values.length<2)return '';
+  const average=values.reduce((sum,value)=>sum+value,0)/values.length;
+  return average.toFixed(2).replace(/\.?0+$/,'');
+ });
+
  // Render the legend as a separate HTML row so its spacing from the 5-point
  // gridline is explicit and consistent across desktop and mobile.
  const externalLegend=document.createElement('div');
@@ -455,18 +467,7 @@ function openRecordingGraph(sourceItem,allFeedback){
  canvas.setAttribute('aria-label','Mentor-wise curve point graph for '+recordingLabel);
  canvas.style.cssText='display:block;width:100%;height:100%;';
  chartArea.appendChild(canvas);
- const averages=topics.map(topic=>{
-  const values=recordingItems.map(item=>{
-   const raw=item.fb&&item.fb[topic.key];
-   const value=Number(raw);
-   return raw!==''&&raw!==null&&raw!==undefined&&Number.isFinite(value)&&value>=1&&value<=5?value:null;
-  }).filter(value=>value!==null);
-  // Show an average only when at least two mentors have scored this parameter.
-  if(values.length<2)return '';
-  const average=values.reduce((sum,value)=>sum+value,0)/values.length;
-  return average.toFixed(2).replace(/\.?0+$/,'');
- });
- const datasets=topics.map(topic=>({
+const datasets=topics.map(topic=>({
   label:topic.label,
   data:recordingItems.map(item=>{
    const raw=item.fb&&item.fb[topic.key];
@@ -487,7 +488,7 @@ function openRecordingGraph(sourceItem,allFeedback){
   options:{
    responsive:true,
    maintainAspectRatio:false,
-   layout:{padding:{top:92,bottom:12,left:10,right:10}},
+   layout:{padding:{top:12,bottom:12,left:10,right:10}},
    interaction:{mode:'index',intersect:false},
    scales:{
     y:{min:0,max:5,ticks:{stepSize:1},title:{display:true,text:'Curve Point (1–5)'}},
