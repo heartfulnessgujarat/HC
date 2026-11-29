@@ -173,6 +173,55 @@ body.full-view .grid > .panel {
   grid-column: 1 / -1 !important;
 }
 </style>
+
+<style id="hc-report-feedback-table-layout">
+#selfEval .mentee-feedback-table,
+#mentorFeedback .mentor-feedback-table {
+  width:100%;
+  table-layout:fixed;
+}
+#selfEval .mentee-feedback-table th:nth-child(1),
+#selfEval .mentee-feedback-table td:nth-child(1),
+#mentorFeedback .mentor-feedback-table th:nth-child(1),
+#mentorFeedback .mentor-feedback-table td:nth-child(1) {width:24%}
+#selfEval .mentee-feedback-table th:nth-child(2),
+#selfEval .mentee-feedback-table td:nth-child(2),
+#mentorFeedback .mentor-feedback-table th:nth-child(2),
+#mentorFeedback .mentor-feedback-table td:nth-child(2) {width:20%}
+#selfEval .mentee-feedback-table th:nth-child(3),
+#selfEval .mentee-feedback-table td:nth-child(3),
+#mentorFeedback .mentor-feedback-table th:nth-child(3),
+#mentorFeedback .mentor-feedback-table td:nth-child(3) {width:13%}
+#selfEval .mentee-feedback-table th:nth-child(4),
+#selfEval .mentee-feedback-table td:nth-child(4),
+#mentorFeedback .mentor-feedback-table th:nth-child(4),
+#mentorFeedback .mentor-feedback-table td:nth-child(4) {width:29%}
+#selfEval .mentee-feedback-table th:nth-child(5),
+#selfEval .mentee-feedback-table td:nth-child(5),
+#mentorFeedback .mentor-feedback-table th:nth-child(5),
+#mentorFeedback .mentor-feedback-table td:nth-child(5) {width:14%}
+
+#journey .weekly-report-table {width:100%;table-layout:fixed}
+#journey .weekly-report-table th:nth-child(1),
+#journey .weekly-report-table td:nth-child(1) {width:10%}
+#journey .weekly-report-table th:nth-child(2),
+#journey .weekly-report-table td:nth-child(2) {width:18%}
+#journey .weekly-report-table th:nth-child(3),
+#journey .weekly-report-table td:nth-child(3) {width:12%}
+#journey .weekly-report-table th:nth-child(4),
+#journey .weekly-report-table td:nth-child(4) {width:60%}
+#journey .weekly-report-table .details {
+  max-width:none;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+@media(max-width:720px) {
+  #selfEval .mentee-feedback-table,
+  #mentorFeedback .mentor-feedback-table,
+  #journey .weekly-report-table {min-width:680px}
+}
+</style>
+
 </head>
 <body>
 <header><div class="wrap"><h1>Mentee Report Card</h1><p>Consolidated submissions and mentor feedback · Read-only report</p></div></header>
@@ -195,9 +244,9 @@ body.full-view .grid > .panel {
   <section class="panel person"><div><h2 id="menteeName"></h2><div class="muted" id="menteeMeta"></div></div><span class="pill">Mentee Report Card</span></section>
   <div class="grid">
     <section class="panel"><h3>1. Recording Link Submissions</h3><div id="recordings"></div></section>
-    <section class="panel"><h3>2. Mentee Self-Evaluation</h3><div id="selfEval"></div></section>
-    <section class="panel wide"><h3>3. Recording-wise Mentor Feedback — All Mentors</h3><div id="mentorFeedback"></div></section>
-    <section class="panel"><h3>4. Weekly Journey Reports</h3><div id="journey"></div></section>
+    <section class="panel"><h3>2. Mentee Feedback (Self Evaluation) Report</h3><div id="selfEval"></div></section>
+    <section class="panel wide"><h3>3. Mentors Feedback Report</h3><div id="mentorFeedback"></div></section>
+    <section class="panel wide"><h3>4. Weekly Journey Reports</h3><div id="journey"></div></section>
     <section class="panel graph-panel"><h3>5. Learning Curve Graph</h3><div class="chartbox"><canvas id="curveChart"></canvas></div><p class="muted">The graph shown is based on feedback received from all mentors; mentee feedback is not included.</p></section>
     <section class="panel graph-panel"><h3>6. Final Mentor Recommendations</h3><div class="chartbox"><canvas id="recommendChart"></canvas></div><p class="muted">Counts are based on the final recommendation recorded by all mentors for each recording.</p></section>
   </div>
@@ -242,7 +291,13 @@ function submitted(r){let st=String(r.review_status||r.status||'').toUpperCase()
 function statusHtml(r){if(submitted(r))return '<span class="state done">Submitted</span>';let st=String(r.status||'').toUpperCase();if(st.includes('DRAFT')||st==='SAVED')return '<span class="state draft">Draft / Saved</span>';return '<span class="state pending">Not submitted / Pending</span>';}
 function matchMentee(r,owner,key){const p=participants[key]||{},rid=norm(recordParticipantId(r,owner)),pid=norm(idFor(p,key)),pkey=norm(key),ownerKey=norm(owner);if(rid&&(rid===pid||rid===pkey||rid===ownerKey))return true;const rn=norm(recordName(r)),pn=norm(nameFor(p,key));return !!rn&&rn===pn;}
 function flatten(root,legacy){const out=[];Object.entries(obj(root)).forEach(([owner,val])=>{if(!val||typeof val!=='object')return;if(legacy){out.push({key:owner,owner:recordParticipantId(val,owner),r:val});}else{Object.entries(val).forEach(([rid,r])=>{if(r&&typeof r==='object')out.push({key:rid,owner,r});});}});return out;}
-function rows(items,columns){if(!items.length)return '<div class="empty">No records found for this mentee.</div>';return '<div class="scroll"><table><thead><tr>'+columns.map(c=>'<th>'+safe(c[0])+'</th>').join('')+'</tr></thead><tbody>'+items.map(it=>'<tr>'+columns.map(c=>'<td>'+c[1](it)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
+function moduleSectionLabel(moduleValue,sectionValue,fallback){
+ let module=String(moduleValue||'').trim(),section=String(sectionValue||'').trim();
+ if(module && !/^module\\b/i.test(module))module='Module '+module;
+ if(section && !/^section\\b/i.test(section))section='Section '+section;
+ return [module,section].filter(Boolean).join(', ')||fallback||'Recording';
+}
+function rows(items,columns,tableClass=''){if(!items.length)return '<div class="empty">No records found for this mentee.</div>';return '<div class="scroll"><table'+(tableClass?' class="'+tableClass+'"':'')+'><thead><tr>'+columns.map(c=>'<th>'+safe(c[0])+'</th>').join('')+'</tr></thead><tbody>'+items.map(it=>'<tr>'+columns.map(c=>'<td>'+c[1](it)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
 function findFeedbackForRecording(recId,menteeId,menteeName){
  return (mentorRoot||[]).filter(x=>{
   const r=x.r,source=String(r.recording_submission_id||r.recording_id||'').trim();
@@ -269,10 +324,11 @@ function renderSelected(){
   ['Submitted',x=>safe(dateVal(x.r))],['Status',x=>statusHtml(x.r)],['Recording link',x=>x.r.recording_link||x.r.link?'<a target="_blank" rel="noopener" href="'+safe(x.r.recording_link||x.r.link)+'">Open</a>':'—']
  ]);
  $('selfEval').innerHTML=rows(self,[
-  ['Recording / Module',x=>safe([x.r.module_section||x.r.section,x.r.module_number].filter(Boolean).join(' · ')||x.r.recording_submission_id||'Self-evaluation')],
-  ['Submitted',x=>safe(dateVal(x.r))],['Status',x=>statusHtml(x.r)],
-  ['View',x=>'<button type=\"button\" class=\"open-self-feedback\" data-self-id=\"'+safe(x.key)+'\">Open f/b</button>']
- ]);
+  ['Module / Section',x=>safe(moduleSectionLabel(x.r.module_number,x.r.module_section||x.r.section,x.r.recording_submission_id||'Self-evaluation'))],
+  ['Submitted On',x=>safe(dateVal(x.r))],['Status',x=>statusHtml(x.r)],
+  ['View',x=>'<button type="button" class="open-self-feedback" data-self-id="'+safe(x.key)+'">Open f/b</button>'],
+  ['',()=> '']
+ ],'mentee-feedback-table');
  $('selfEval').querySelectorAll('.open-self-feedback').forEach(button=>button.addEventListener('click',()=>{
   const item=self.find(x=>String(x.key)===button.dataset.selfId);if(!item)return;
   const r=item.r;$('selfFeedbackTitle').textContent='Mentee Self-Evaluation · Feedback';const fields=[
@@ -290,11 +346,11 @@ function renderSelected(){
  const feedbackByRec=recs.map(rec=>({rec,items:findFeedbackForRecording(rec.key,pid,pname)}));
  let allFeedback=[];feedbackByRec.forEach(group=>group.items.forEach(x=>allFeedback.push({rec:group.rec,fb:x.r,fid:x.fid})));
  $('mentorFeedback').innerHTML=rows(allFeedback,[
-  ['Recording',x=>safe([x.rec.r.section,x.rec.r.module_name||x.rec.r.module_number].filter(Boolean).join(' · ')||x.rec.key)],
-  ['Mentor',x=>safe(x.fb.mentor_name||x.fb.reviewer_name||x.fb.facilitator_name||x.fb.mentor_id||'Mentor')],
-  ['Feedback date',x=>safe(dateVal(x.fb))],['Status',x=>statusHtml(x.fb)],
-  ['View',x=>'<button type="button" class="open-mentor-feedback" data-mentor-feedback-id="'+safe(x.fid)+'">Open f/b</button>']
- ]);
+  ['Module / Section',x=>safe(moduleSectionLabel(x.rec.r.module_name||x.rec.r.module_number,x.rec.r.section,x.rec.key))],
+  ['Submitted On',x=>safe(dateVal(x.fb))],['Status',x=>statusHtml(x.fb)],
+  ['View',x=>'<button type="button" class="open-mentor-feedback" data-mentor-feedback-id="'+safe(x.fid)+'">Open f/b</button>'],
+  ['Mentor',x=>safe(x.fb.mentor_name||x.fb.reviewer_name||x.fb.facilitator_name||x.fb.mentor_id||'Mentor')]
+ ],'mentor-feedback-table');
  $('mentorFeedback').querySelectorAll('.open-mentor-feedback').forEach(button=>button.addEventListener('click',()=>{
   const item=allFeedback.find(x=>String(x.fid)===button.dataset.mentorFeedbackId);if(!item)return;
   const r=item.fb;
@@ -316,9 +372,9 @@ function renderSelected(){
  }));
  $('journey').innerHTML=rows(weeks,[
   ['Week',x=>safe(x.r.week||x.r.week_number||x.r.reporting_period||'Weekly report')],
-  ['Submitted',x=>safe(dateVal(x.r))],['Status',x=>statusHtml(x.r)],
+  ['Submitted On',x=>safe(dateVal(x.r))],['Status',x=>statusHtml(x.r)],
   ['Reflection',x=>'<div class="details">'+safe(x.r.reflections||x.r.reflection||x.r.weekly_reflection||x.r.journey_reflection||x.r.description||x.r.report||'No reflection text recorded.')+'</div>']
- ]);
+ ],'weekly-report-table');
  const graphFeedback=allFeedback.filter(x=>submitted(x.fb));
  const curveLabels=[],curveData=[];graphFeedback.forEach(x=>curveEntries(x.fb).forEach(c=>{curveLabels.push((x.fb.mentor_name||x.fb.mentor_id||'Mentor')+' · '+(x.rec.r.module_name||x.rec.key)+' · '+c.key);curveData.push(c.value);}));
  const curveCanvas=$('curveChart');
