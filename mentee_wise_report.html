@@ -175,15 +175,17 @@ body.full-view .grid > .panel {
 </style>
 
 <style id="hc-report-feedback-table-layout">
+/* Mentee and Mentor feedback: matching first four columns; Mentor/spacer fifth column. */
 #selfEval .mentee-feedback-table,
 #mentorFeedback .mentor-feedback-table {
   width:100%;
+  min-width:900px;
   table-layout:fixed;
 }
 #selfEval .mentee-feedback-table th:nth-child(1),
 #selfEval .mentee-feedback-table td:nth-child(1),
 #mentorFeedback .mentor-feedback-table th:nth-child(1),
-#mentorFeedback .mentor-feedback-table td:nth-child(1) {width:24%}
+#mentorFeedback .mentor-feedback-table td:nth-child(1) {width:25%}
 #selfEval .mentee-feedback-table th:nth-child(2),
 #selfEval .mentee-feedback-table td:nth-child(2),
 #mentorFeedback .mentor-feedback-table th:nth-child(2),
@@ -195,30 +197,27 @@ body.full-view .grid > .panel {
 #selfEval .mentee-feedback-table th:nth-child(4),
 #selfEval .mentee-feedback-table td:nth-child(4),
 #mentorFeedback .mentor-feedback-table th:nth-child(4),
-#mentorFeedback .mentor-feedback-table td:nth-child(4) {width:29%}
+#mentorFeedback .mentor-feedback-table td:nth-child(4) {width:27%}
 #selfEval .mentee-feedback-table th:nth-child(5),
 #selfEval .mentee-feedback-table td:nth-child(5),
 #mentorFeedback .mentor-feedback-table th:nth-child(5),
-#mentorFeedback .mentor-feedback-table td:nth-child(5) {width:14%}
+#mentorFeedback .mentor-feedback-table td:nth-child(5) {width:15%}
 
-#journey .weekly-report-table {width:100%;table-layout:fixed}
+/* Weekly report: compact metadata; reflection gets the majority of the width. */
+#journey .weekly-report-table {width:100%;min-width:760px;table-layout:fixed}
 #journey .weekly-report-table th:nth-child(1),
-#journey .weekly-report-table td:nth-child(1) {width:10%}
+#journey .weekly-report-table td:nth-child(1) {width:9%}
 #journey .weekly-report-table th:nth-child(2),
-#journey .weekly-report-table td:nth-child(2) {width:18%}
+#journey .weekly-report-table td:nth-child(2) {width:16%}
 #journey .weekly-report-table th:nth-child(3),
-#journey .weekly-report-table td:nth-child(3) {width:12%}
+#journey .weekly-report-table td:nth-child(3) {width:10%}
 #journey .weekly-report-table th:nth-child(4),
-#journey .weekly-report-table td:nth-child(4) {width:60%}
+#journey .weekly-report-table td:nth-child(4) {width:65%}
 #journey .weekly-report-table .details {
   max-width:none;
   white-space:pre-wrap;
   overflow-wrap:anywhere;
-}
-@media(max-width:720px) {
-  #selfEval .mentee-feedback-table,
-  #mentorFeedback .mentor-feedback-table,
-  #journey .weekly-report-table {min-width:680px}
+  line-height:1.55;
 }
 </style>
 
@@ -293,8 +292,14 @@ function matchMentee(r,owner,key){const p=participants[key]||{},rid=norm(recordP
 function flatten(root,legacy){const out=[];Object.entries(obj(root)).forEach(([owner,val])=>{if(!val||typeof val!=='object')return;if(legacy){out.push({key:owner,owner:recordParticipantId(val,owner),r:val});}else{Object.entries(val).forEach(([rid,r])=>{if(r&&typeof r==='object')out.push({key:rid,owner,r});});}});return out;}
 function moduleSectionLabel(moduleValue,sectionValue,fallback){
  let module=String(moduleValue||'').trim(),section=String(sectionValue||'').trim();
- if(module && !/^module\\b/i.test(module))module='Module '+module;
- if(section && !/^section\\b/i.test(section))section='Section '+section;
+ if(module){
+  module=module.replace(/^module\s*/i,'').trim();
+  module='Module '+module;
+ }
+ if(section){
+  section=section.replace(/^section\s*/i,'').trim();
+  section='Section '+section;
+ }
  return [module,section].filter(Boolean).join(', ')||fallback||'Recording';
 }
 function rows(items,columns,tableClass=''){if(!items.length)return '<div class="empty">No records found for this mentee.</div>';return '<div class="scroll"><table'+(tableClass?' class="'+tableClass+'"':'')+'><thead><tr>'+columns.map(c=>'<th>'+safe(c[0])+'</th>').join('')+'</tr></thead><tbody>'+items.map(it=>'<tr>'+columns.map(c=>'<td>'+c[1](it)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
@@ -324,11 +329,11 @@ function renderSelected(){
   ['Submitted',x=>safe(dateVal(x.r))],['Status',x=>statusHtml(x.r)],['Recording link',x=>x.r.recording_link||x.r.link?'<a target="_blank" rel="noopener" href="'+safe(x.r.recording_link||x.r.link)+'">Open</a>':'—']
  ]);
  $('selfEval').innerHTML=rows(self,[
-  ['Module / Section',x=>safe(moduleSectionLabel(x.r.module_number,x.r.module_section||x.r.section,x.r.recording_submission_id||'Self-evaluation'))],
-  ['Submitted On',x=>safe(dateVal(x.r))],['Status',x=>statusHtml(x.r)],
-  ['View',x=>'<button type="button" class="open-self-feedback" data-self-id="'+safe(x.key)+'">Open f/b</button>'],
-  ['',()=> '']
- ],'mentee-feedback-table');
+   ['Module / Section',x=>safe(moduleSectionLabel(x.r.module_number,x.r.module_section||x.r.section,x.r.recording_submission_id||'Self-evaluation'))],
+   ['Submitted On',x=>safe(dateVal(x.r))],['Status',x=>statusHtml(x.r)],
+   ['View',x=>'<button type="button" class="open-self-feedback" data-self-id="'+safe(x.key)+'">Open f/b</button>'],
+   ['',()=> '']
+  ],'mentee-feedback-table');
  $('selfEval').querySelectorAll('.open-self-feedback').forEach(button=>button.addEventListener('click',()=>{
   const item=self.find(x=>String(x.key)===button.dataset.selfId);if(!item)return;
   const r=item.r;$('selfFeedbackTitle').textContent='Mentee Self-Evaluation · Feedback';const fields=[
@@ -346,11 +351,11 @@ function renderSelected(){
  const feedbackByRec=recs.map(rec=>({rec,items:findFeedbackForRecording(rec.key,pid,pname)}));
  let allFeedback=[];feedbackByRec.forEach(group=>group.items.forEach(x=>allFeedback.push({rec:group.rec,fb:x.r,fid:x.fid})));
  $('mentorFeedback').innerHTML=rows(allFeedback,[
-  ['Module / Section',x=>safe(moduleSectionLabel(x.rec.r.module_name||x.rec.r.module_number,x.rec.r.section,x.rec.key))],
-  ['Submitted On',x=>safe(dateVal(x.fb))],['Status',x=>statusHtml(x.fb)],
-  ['View',x=>'<button type="button" class="open-mentor-feedback" data-mentor-feedback-id="'+safe(x.fid)+'">Open f/b</button>'],
-  ['Mentor',x=>safe(x.fb.mentor_name||x.fb.reviewer_name||x.fb.facilitator_name||x.fb.mentor_id||'Mentor')]
- ],'mentor-feedback-table');
+   ['Module / Section',x=>safe(moduleSectionLabel(x.rec.r.module_name||x.rec.r.module_number,x.rec.r.section,x.rec.key))],
+   ['Submitted On',x=>safe(dateVal(x.fb))],['Status',x=>statusHtml(x.fb)],
+   ['View',x=>'<button type="button" class="open-mentor-feedback" data-mentor-feedback-id="'+safe(x.fid)+'">Open f/b</button>'],
+   ['Mentor',x=>safe(x.fb.mentor_name||x.fb.reviewer_name||x.fb.facilitator_name||x.fb.mentor_id||'Mentor')]
+  ],'mentor-feedback-table');
  $('mentorFeedback').querySelectorAll('.open-mentor-feedback').forEach(button=>button.addEventListener('click',()=>{
   const item=allFeedback.find(x=>String(x.fid)===button.dataset.mentorFeedbackId);if(!item)return;
   const r=item.fb;
@@ -371,10 +376,10 @@ function renderSelected(){
   $('selfFeedbackModal').hidden=false;
  }));
  $('journey').innerHTML=rows(weeks,[
-  ['Week',x=>safe(x.r.week||x.r.week_number||x.r.reporting_period||'Weekly report')],
-  ['Submitted On',x=>safe(dateVal(x.r))],['Status',x=>statusHtml(x.r)],
-  ['Reflection',x=>'<div class="details">'+safe(x.r.reflections||x.r.reflection||x.r.weekly_reflection||x.r.journey_reflection||x.r.description||x.r.report||'No reflection text recorded.')+'</div>']
- ],'weekly-report-table');
+   ['Week',x=>safe(x.r.week||x.r.week_number||x.r.reporting_period||'Weekly report')],
+   ['Submitted On',x=>safe(dateVal(x.r))],['Status',x=>statusHtml(x.r)],
+   ['Reflection',x=>'<div class="details">'+safe(x.r.reflections||x.r.reflection||x.r.weekly_reflection||x.r.journey_reflection||x.r.description||x.r.report||'No reflection text recorded.')+'</div>']
+  ],'weekly-report-table');
  const graphFeedback=allFeedback.filter(x=>submitted(x.fb));
  const curveLabels=[],curveData=[];graphFeedback.forEach(x=>curveEntries(x.fb).forEach(c=>{curveLabels.push((x.fb.mentor_name||x.fb.mentor_id||'Mentor')+' · '+(x.rec.r.module_name||x.rec.key)+' · '+c.key);curveData.push(c.value);}));
  const curveCanvas=$('curveChart');
