@@ -414,13 +414,47 @@ function openRecordingGraph(sourceItem,allFeedback){
  $('recordingGraphModalTitle').textContent='Mentor Feedback Graph · '+recordingLabel;
  if(recordingGraphChart){recordingGraphChart.destroy();recordingGraphChart=null;}
  host.innerHTML='';
+ host.style.display='flex';
+ host.style.flexDirection='column';
+ host.style.alignItems='stretch';
  const chartWidth=Math.max(window.innerWidth-40,recordingItems.length*150,760);
  const chartHeight=Math.max(window.innerHeight-150,500);
  host.style.width=chartWidth+'px';
  host.style.height=chartHeight+'px';
+
+ // Render the legend as a separate HTML row so its spacing from the 5-point
+ // gridline is explicit and consistent across desktop and mobile.
+ const externalLegend=document.createElement('div');
+ externalLegend.style.cssText='display:flex;flex:0 0 auto;justify-content:center;align-items:flex-start;flex-wrap:wrap;column-gap:34px;row-gap:12px;padding:14px 12px 0;margin:0 0 34px;width:100%;';
+ topics.forEach((topic,index)=>{
+  const item=document.createElement('div');
+  item.style.cssText='display:flex;flex-direction:column;align-items:flex-start;min-width:150px;font:11px Arial,sans-serif;color:#172033;';
+  const titleRow=document.createElement('div');
+  titleRow.style.cssText='display:flex;align-items:center;gap:7px;white-space:nowrap;';
+  const swatch=document.createElement('span');
+  swatch.style.cssText='display:inline-block;width:20px;height:12px;flex:0 0 20px;background:'+topic.color+';';
+  const title=document.createElement('span');
+  title.textContent=topic.label;
+  titleRow.appendChild(swatch);
+  titleRow.appendChild(title);
+  item.appendChild(titleRow);
+  if(averages[index]){
+   const avg=document.createElement('span');
+   avg.textContent='Avg: '+averages[index];
+   avg.style.cssText='margin-left:27px;line-height:1.35;';
+   item.appendChild(avg);
+  }
+  externalLegend.appendChild(item);
+ });
+ host.appendChild(externalLegend);
+
+ const chartArea=document.createElement('div');
+ chartArea.style.cssText='position:relative;flex:1 1 auto;min-height:320px;width:100%;';
+ host.appendChild(chartArea);
  const canvas=document.createElement('canvas');
  canvas.setAttribute('aria-label','Mentor-wise curve point graph for '+recordingLabel);
- host.appendChild(canvas);
+ canvas.style.cssText='display:block;width:100%;height:100%;';
+ chartArea.appendChild(canvas);
  const averages=topics.map(topic=>{
   const values=recordingItems.map(item=>{
    const raw=item.fb&&item.fb[topic.key];
@@ -484,27 +518,7 @@ function openRecordingGraph(sourceItem,allFeedback){
     },grid:{display:false}}
    },
    plugins:{
-    legend:{
-     display:true,
-     position:'top',
-     padding:32,
-     labels:{
-      padding:16,
-      boxWidth:20,
-      font:{size:11},
-      generateLabels(){
-       return topics.map((topic,index)=>({
-        text:averages[index]?[topic.label,'Avg: '+averages[index],'\u00A0']:topic.label,
-        fillStyle:topic.color,
-        strokeStyle:topic.color,
-        lineWidth:1,
-        hidden:false,
-        datasetIndex:index
-       }));
-      }
-     },
-     onClick(){}
-    },
+    legend:{display:false},
     tooltip:{
      callbacks:{
       filter(context){return context.parsed.y!==null&&context.parsed.y!==undefined;},
@@ -525,7 +539,7 @@ function openRecordingGraph(sourceItem,allFeedback){
 function closeRecordingGraph(){
  const modal=$('recordingGraphModal'),host=$('recordingGraphChartHost');
  if(recordingGraphChart){recordingGraphChart.destroy();recordingGraphChart=null;}
- if(host){host.innerHTML='';host.style.width='100%';host.style.height='100%';}
+ if(host){host.innerHTML='';host.style.width='100%';host.style.height='100%';host.style.display='';host.style.flexDirection='';host.style.alignItems='';}
  if(modal)modal.hidden=true;
  if(!$('graphModal')||$('graphModal').hidden)document.body.classList.remove('graph-modal-open');
 }
