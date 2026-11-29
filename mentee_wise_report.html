@@ -116,6 +116,32 @@ th,td{overflow-wrap:anywhere}
 }
 
 </style>
+
+<style id="hc-report-desktop-width">
+/* Shared HC desktop layout: approximately 94% width, capped at 1600px.
+   Mobile/tablet sizing continues to use the page's existing responsive rules. */
+@media (min-width: 768px) {
+  header .wrap,
+  main,
+  body.full-view header .wrap,
+  body.full-view main {
+    width: 94vw !important;
+    max-width: 1600px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  main {
+    padding: 18px 0 !important;
+  }
+
+  body.full-view main {
+    padding: 22px 0 !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header><div class="wrap"><h1>Mentee Report Card</h1><p>Consolidated submissions and mentor feedback · Read-only report</p></div></header>
