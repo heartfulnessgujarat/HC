@@ -363,10 +363,10 @@ th,td{overflow-wrap:anywhere}
 <!-- Tab Navigation -->
 <div class="flex gap-2">
 <button class="flex-1 py-2 px-3 rounded-md text-xs font-bold bg-indigo-600 text-white shadow-sm transition" id="tab-btn-form" onclick="switchTab('form')">
-                Submit / Edit Self-Evaluation
+                Self Evaluation (Mentee Feedback) Form
             </button>
 <button class="flex-1 py-2 px-3 rounded-md text-xs font-semibold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition" id="tab-btn-records" onclick="switchTab('records')">
-                Submitted Evaluations <span class="ml-1 bg-gray-200 text-gray-800 text-[10px] px-1.5 py-0.5 rounded-full" id="records-count-badge">0</span>
+                My Self Evaluation ( Mentee Feedback ) Form Submissions <span class="ml-1 bg-gray-200 text-gray-800 text-[10px] px-1.5 py-0.5 rounded-full" id="records-count-badge">0</span>
 </button>
 </div>
 <!-- =========================================================
@@ -1062,10 +1062,10 @@ th,td{overflow-wrap:anywhere}
             const fixedEl = document.getElementById("fixed-top-shell");
             const mainEl = document.getElementById("main-content");
             if (fixedEl && mainEl) {
-                // Add a little extra separation on Android/iOS only.
-                // Keep the existing desktop spacing unchanged.
-                const isMobileOrTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches || window.innerWidth <= 767;
-                const extraGap = isMobileOrTouch ? 20 : 10;
+                // Android/mobile: add a clearly visible but modest gap below the fixed profile card.
+                // Desktop/Windows keeps the original 10px spacing unchanged.
+                const isMobileViewport = window.matchMedia("(max-width: 767px)").matches;
+                const extraGap = isMobileViewport ? 32 : 10;
                 mainEl.style.paddingTop = (fixedEl.offsetHeight + extraGap) + "px";
             }
         }
