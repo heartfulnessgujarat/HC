@@ -233,7 +233,7 @@ body.full-view .grid > .panel {
 .graph-modal-head h2{margin:0;color:#172033;font-size:clamp(16px,2vw,22px);line-height:1.25}
 .graph-back-btn{flex:0 0 auto;background:#5146e5;color:#fff;border:0;border-radius:9px;padding:10px 16px;font-weight:800;min-height:42px}
 .graph-modal-chart-viewport{flex:1 1 auto;min-height:0;width:100%;overflow:auto;position:relative;padding-top:10px;-webkit-overflow-scrolling:touch}
-.graph-modal-chart-inner{position:relative;width:100%;height:100%;min-height:280px}
+.graph-modal-chart-inner{position:relative;width:100%;height:100%;min-height:280px;flex:0 0 auto}
 .graph-modal-chart-inner canvas{display:block;height:100%!important;max-width:none!important}
 body.graph-modal-open{overflow:hidden!important}
 @media(max-width:720px){
@@ -305,7 +305,7 @@ const db=firebase.database();
 const $=id=>document.getElementById(id);
 let workshopId='',participants={},recordingRoot={},selfRoot={},selfLegacyRoot={},weeklyRoot={},mentorRoot=[];
 let curveChart=null,recommendChart=null,selectedKey='';
-let curveGraphWidth=900,curveGraphHeight=540,activeGraphCanvas=null,activeGraphParent=null,activeGraphChart=null;
+let curveGraphWidth=900,curveGraphHeight=620,activeGraphCanvas=null,activeGraphParent=null,activeGraphChart=null;
  const barValueLabels={id:'barValueLabels',afterDatasetsDraw(chart){const ctx=chart.ctx;ctx.save();ctx.font='bold 12px Arial';ctx.fillStyle='#243047';ctx.textAlign='center';ctx.textBaseline='bottom';chart.data.datasets.forEach((dataset,datasetIndex)=>{const meta=chart.getDatasetMeta(datasetIndex);if(!meta||meta.hidden)return;meta.data.forEach((bar,index)=>{const raw=dataset.data[index];if(raw===null||raw===undefined||raw===''||!Number.isFinite(Number(raw)))return;const value=Number(raw);const x=bar.x;let y=bar.y-7;if(y<chart.chartArea.top+2)y=bar.y+15;ctx.fillText(String(value),x,y);});});ctx.restore();}};
 const reportQuery=new URLSearchParams(location.search);
 const fullView=true;
@@ -364,10 +364,9 @@ function openGraphView(canvasId,title){
  $('graphModalTitle').textContent=title||'Graph';
  host.innerHTML='';
  host.style.width=canvasId==='curveChart'?Math.max(window.innerWidth-28,curveGraphWidth,900)+'px':'100%';
+ // Give the Learning Curve chart enough vertical room for its longest 90-degree label.
+ // The modal viewport remains scrollable, so long mentor names are never clipped.
  host.style.height=canvasId==='curveChart'?curveGraphHeight+'px':'100%';
- if(canvasId==='curveChart'&&chart.options&&chart.options.scales&&chart.options.scales.x){
-  chart.options.scales.x.ticks=Object.assign({},chart.options.scales.x.ticks,{autoSkip:false,minRotation:90,maxRotation:90});
- }
  host.appendChild(canvas);
  modal.hidden=false;
  document.body.classList.add('graph-modal-open');
@@ -452,12 +451,16 @@ function renderSelected(){
  const curveLabels=[],curveData=[];graphFeedback.forEach(x=>curveEntries(x.fb).forEach(c=>{curveLabels.push((x.fb.mentor_name||x.fb.mentor_id||'Mentor')+' · '+(x.rec.r.module_name||x.rec.key)+' · '+c.key);curveData.push(c.value);}));
  const curveCanvas=$('curveChart');
  curveGraphWidth=Math.max(window.innerWidth-28,curveLabels.length*82,900);
- const longestCurveLabel=curveLabels.reduce((longest,label)=>Math.max(longest,String(label).length),0);
- // A 90-degree tick uses the label's full text length as vertical space.
- // Calculate the chart height from the longest mentor/module/topic label so it remains readable.
- curveGraphHeight=Math.max(540,Math.ceil(250+longestCurveLabel*6.4));
+ // Measure the longest complete tick label and allocate enough chart height for it
+ // when rotated vertically. This avoids clipping long mentor names/topics.
+ const labelMeasureCanvas=document.createElement('canvas');
+ const labelMeasureContext=labelMeasureCanvas.getContext('2d');
+ labelMeasureContext.font='12px Arial';
+ const longestCurveLabelWidth=(curveLabels.length?curveLabels:['No curve-point values found'])
+   .reduce((max,label)=>Math.max(max,labelMeasureContext.measureText(String(label)).width),0);
+ curveGraphHeight=Math.max(window.innerHeight-120,Math.ceil(longestCurveLabelWidth)+230,620);
  if(fullView){curveCanvas.style.width=curveGraphWidth+'px';curveCanvas.style.maxWidth='none';}
- if(curveChart)curveChart.destroy();curveChart=new Chart(curveCanvas,{type:'bar',data:{labels:curveLabels.length?curveLabels:['No curve-point values found'],datasets:[{label:'Curve point (1–5)',data:curveData.length?curveData:[0]}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},scales:{y:{min:0,max:5,ticks:{stepSize:1}},x:{ticks:{autoSkip:false,maxRotation:90,minRotation:90}}},plugins:{legend:{display:false}}},plugins:[barValueLabels]});
+ if(curveChart)curveChart.destroy();curveChart=new Chart(curveCanvas,{type:'bar',data:{labels:curveLabels.length?curveLabels:['No curve-point values found'],datasets:[{label:'Curve point (1–5)',data:curveData.length?curveData:[0]}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24,bottom:12}},scales:{y:{min:0,max:5,ticks:{stepSize:1}},x:{ticks:{autoSkip:false,maxRotation:90,minRotation:90,padding:8}}},plugins:{legend:{display:false}}},plugins:[barValueLabels]});
  const counts={'Recommended':0,'Need Improvement':0,'Not Recommended':0};
  graphFeedback.forEach(x=>{const v=norm(recommendation(x.fb));if(v.includes('not recommend'))counts['Not Recommended']++;else if(v.includes('need')||v.includes('improve')||v.includes('practice'))counts['Need Improvement']++;else if(v.includes('recommend'))counts['Recommended']++;});
  if(recommendChart)recommendChart.destroy();recommendChart=new Chart($('recommendChart'),{type:'bar',data:{labels:Object.keys(counts),datasets:[{label:'Mentor responses',data:Object.values(counts)}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}},plugins:[barValueLabels]});
