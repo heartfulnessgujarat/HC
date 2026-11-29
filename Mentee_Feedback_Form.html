@@ -341,7 +341,18 @@ th,td{overflow-wrap:anywhere}
  .hc-question-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px;}
  #ofnr-video-audio,#ofnr-tech-capability,#ofnr-chat,#ofnr-concept,#ofnr-walking-talk,#ofnr-time-management{min-height:155px!important;}
 }
-</style></head>
+</style>
+<style id="hc-mobile-profile-to-tabs-gap-final">
+/* Mobile only: add a little more separation below the fixed profile card.
+   Desktop spacing is intentionally unchanged. */
+@media (max-width: 767px) {
+  main#main-content {
+    padding-top: 205px !important;
+  }
+}
+</style>
+
+</head>
 <body class="bg-gray-50 min-h-screen flex flex-col justify-between text-xs sm:text-sm text-gray-800">
 <!-- Fixed Top Banner Image + Participant Profile Card + Back to Main Screen -->
 <div class="no-print" id="fixed-top-shell">
