@@ -12,10 +12,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px Arial,sans-serif;color:var(--ink)}
 header{background:linear-gradient(120deg,#8134e8,#5146e5);color:white;padding:22px 18px}
 header .wrap,main{max-width:1100px;margin:auto}h1{font-size:22px;margin:0 0 6px}header p{margin:0;opacity:.9}
-.report-toolbar{position:fixed;top:10px;right:12px;z-index:99999;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0;padding:0;flex-wrap:wrap;pointer-events:none}
-.report-toolbar button{pointer-events:auto;background:#ffdf00;color:#202020;border:1px solid #e0b800;border-radius:8px;padding:10px 15px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px #17255435}
-.report-toolbar button:hover{background:#ffd000}
-body.full-view .selector{grid-template-columns:minmax(220px,1fr) auto auto;align-items:center}
+body.full-view .selector{grid-template-columns:minmax(220px,1fr) auto;align-items:center}
 body.full-view header .wrap,body.full-view main{max-width:none;width:100%}
 body.full-view main{padding:22px 28px}
 body.full-view .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -352,13 +349,3 @@ loadData();
 </script>
 </body>
 </html>
-<style id="hc-form-width-image-final">
-/* Final shared form layout: aligned with the tested Weekly Report width */
-#fixed-top-shell .fixed-inner { width: min(660px, calc(100% - 24px)) !important; max-width: 660px !important; margin-left: auto !important; margin-right: auto !important; }
-#fixed-top-shell { height: auto !important; min-height: 0 !important; }
-#fixed-banner-wrap, #fixed-app-logo, #app-logo { display: none !important; }
-main#main-content, #main-content { width: min(660px, calc(100% - 24px)) !important; max-width: 660px !important; margin-left: auto !important; margin-right: auto !important; }
-@media (max-width: 600px) {
- #fixed-top-shell .fixed-inner, main#main-content, #main-content { width: calc(100% - 24px) !important; max-width: none !important; }
-}
-</style>
