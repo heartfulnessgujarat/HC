@@ -291,16 +291,16 @@ th,td{overflow-wrap:anywhere}
   }
 }
 </style><style id="hc-profile-to-tabs-gap-adjustment">
-/* Desktop: bring the tab bar closer to the fixed profile header. */
+/* Slightly increase the separation between the fixed profile card and the tabs. */
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   main#main-content {
-    padding-top: 75px !important;
+    padding-top: 85px !important;
   }
 }
-/* Touch/mobile devices retain their existing independently tuned spacing. */
+/* Independent touch/mobile spacing: add a small buffer without changing the mobile layout. */
 @media (hover: none) and (pointer: coarse), (max-width: 767px) {
   main#main-content {
-    padding-top: clamp(145px, 42vw, 190px) !important;
+    padding-top: clamp(155px, 44vw, 200px) !important;
   }
 }
 </style><style id="hc-bilingual-guideline-controls">
