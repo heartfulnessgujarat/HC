@@ -113,6 +113,91 @@ th,td{overflow-wrap:anywhere}
 }
 
 </style>
+
+<style id="hc-mentor-feedback-responsive-layout">
+/* Match the latest stable index.html profile and full-width content proportions. */
+.fixed-inner {
+  width: 94% !important; max-width: 1600px !important;
+  margin: 0 auto !important; box-sizing: border-box !important;
+}
+#main-content {
+  width: 94% !important; max-width: 1600px !important;
+  margin-left: auto !important; margin-right: auto !important;
+  padding-left: 0 !important; padding-right: 0 !important;
+  box-sizing: border-box !important;
+}
+#fixed-top-shell .bg-blue-50.border-blue-200 { width: 100% !important; box-sizing: border-box !important; }
+#fixed-profile-info { flex: 1 1 auto !important; min-width: 0 !important; }
+.hc-profile-mobile, .hc-profile-desktop { display: none !important; }
+@media (max-width: 639px) {
+  .hc-profile-mobile { display: block !important; }
+  .hc-profile-desktop { display: none !important; }
+  .fixed-inner { width: 100% !important; padding: 7px 10px !important; }
+  #main-content { width: 100% !important; padding-left: 12px !important; padding-right: 12px !important; }
+}
+@media (min-width: 640px) {
+  .hc-profile-mobile { display: none !important; }
+  .hc-profile-desktop { display: block !important; }
+}
+
+/* Desktop question grids: 50:50, 20:80 and 30:70. */
+.hc-question-grid { display: grid; gap: 14px; align-items: stretch; min-width: 0; }
+.hc-grid-50-50 { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.hc-grid-20-80 { grid-template-columns: minmax(0,1fr) minmax(0,4fr); }
+.hc-grid-30-70 { grid-template-columns: minmax(0,3fr) minmax(0,7fr); }
+.hc-question-left, .hc-question-right { min-width: 0; }
+.hc-subheading { font-size: 12px; font-weight: 700; color: #312e81; margin-bottom: 7px; }
+.hc-question-grid input[type="radio"] {
+  min-height: 0 !important; width: 16px !important; height: 16px !important; flex: 0 0 auto;
+}
+.hc-question-grid textarea { width: 100% !important; box-sizing: border-box !important; resize: vertical; }
+#ofnr-video-audio, #ofnr-tech-capability { min-height: 185px !important; }
+#ofnr-chat, #ofnr-concept, #ofnr-walking-talk { min-height: 230px !important; }
+#ofnr-time-management { min-height: 135px !important; }
+
+/* Optional guideline disclosure; all existing descriptive text and scoring tables remain intact. */
+.hc-guidelines { margin: 4px 0 12px; }
+.hc-guidelines > summary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  list-style: none; cursor: pointer; user-select: none;
+  background: #eef2ff; border: 1px solid #c7d2fe; color: #3730a3;
+  border-radius: 9px; padding: 8px 14px; font-size: 12px; font-weight: 700;
+}
+.hc-guidelines > summary::-webkit-details-marker { display: none; }
+.hc-guidelines > summary::before { content: "＋"; font-size: 14px; line-height: 1; }
+.hc-guidelines[open] > summary::before { content: "−"; }
+.hc-guideline-content { margin-top: 10px; display: grid; gap: 10px; }
+.hc-choice-list { display: flex; flex-direction: column; gap: 8px; }
+.hc-choice-bullet { color: #4f46e5; font-size: 18px; line-height: 1; flex: 0 0 auto; }
+.hc-recording-card { padding: 10px !important; }
+.hc-recommendation-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.hc-recommendation-options label { min-width: 0; justify-content: center; }
+
+@media (max-width: 767px) {
+  .hc-question-grid { grid-template-columns: minmax(0,1fr) !important; gap: 12px; }
+  #ofnr-video-audio, #ofnr-tech-capability,
+  #ofnr-chat, #ofnr-concept, #ofnr-walking-talk,
+  #ofnr-time-management { min-height: 155px !important; }
+  .hc-recommendation-options { grid-template-columns: minmax(0,1fr); }
+}
+</style>
+
+
+<style id="hc-q7-feedback-height-alignment">
+@media (min-width: 768px) {
+  .hc-grid-30-70 .hc-question-right > div {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .hc-grid-30-70 .hc-question-right textarea {
+    flex: 1 1 auto;
+    min-height: 135px !important;
+    height: auto;
+  }
+}
+</style>
+
 </head>
 
 <body class="bg-gray-50 min-h-screen flex flex-col justify-between text-xs sm:text-sm text-gray-800">
@@ -173,7 +258,7 @@ th,td{overflow-wrap:anywhere}
             </div>
 
             <!-- Recording-based mentor feedback: all identifying/session metadata is inherited from the participant's submitted recording. -->
-            <div class="border border-indigo-200 rounded-lg p-3.5 bg-indigo-50/50 space-y-2">
+            <div class="hc-recording-card border border-indigo-200 rounded-lg p-2.5 bg-indigo-50/50 space-y-1.5">
                 <label for="mentor-recording-select" class="block font-bold text-indigo-900">1. Select the Recording Link submission to review <span class="text-red-600">*</span></label>
                 <select id="mentor-recording-select" onchange="handleMentorRecordingSelectionChange()" class="w-full px-3 py-2 border border-indigo-300 rounded-md bg-white text-xs">
                     <option value="">Loading submitted recordings...</option>
@@ -197,7 +282,7 @@ th,td{overflow-wrap:anywhere}
                     2. Video / Audio Clarity (Presentation)
                 </h2>
 
-                <div class="overflow-x-auto">
+                <div class="hc-question-grid hc-grid-50-50"><div class="hc-question-left"><div class="hc-subheading">2a. Video / Audio Clarity</div><div class="overflow-x-auto">
                     <table class="w-full text-xs border-collapse">
                         <thead>
                             <tr class="bg-gray-100 text-gray-700">
@@ -219,14 +304,12 @@ th,td{overflow-wrap:anywhere}
                             </tr>
                         </tbody>
                     </table>
-                </div>
-
-                <div>
+                </div></div><div class="hc-question-right"><div class="hc-subheading">2b. Detailed Feedback in OFNR</div><div>
                     <label for="ofnr-video-audio" class="block font-bold text-gray-800 mb-1">
                         Detail Feedback in OFNR on <strong>Video/Audio Clarity</strong> (Presentation)
                     </label>
-                    <textarea id="ofnr-video-audio" rows="3" placeholder="Share your detailed feedback in OFNR..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
+                    <textarea id="ofnr-video-audio" rows="5" placeholder="Share your detailed feedback in OFNR..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div></div></div>
             </div>
 
             <!-- 3. Technical Capability (Presentation) -->
@@ -235,7 +318,7 @@ th,td{overflow-wrap:anywhere}
                     3. "Technical Capability" (Presentation)
                 </h2>
 
-                <div class="overflow-x-auto">
+                <div class="hc-question-grid hc-grid-50-50"><div class="hc-question-left"><div class="hc-subheading">3a. Technical Capability</div><div class="overflow-x-auto">
                     <table class="w-full text-xs border-collapse">
                         <thead>
                             <tr class="bg-gray-100 text-gray-700">
@@ -257,29 +340,23 @@ th,td{overflow-wrap:anywhere}
                             </tr>
                         </tbody>
                     </table>
-                </div>
-
-                <div>
+                </div></div><div class="hc-question-right"><div class="hc-subheading">3b. Detailed Feedback in OFNR</div><div>
                     <label for="ofnr-tech-capability" class="block font-bold text-gray-800 mb-1">
                         Detail Feedback in OFNR on <strong>"Technical Capability"</strong> (Presentation)
                     </label>
-                    <textarea id="ofnr-tech-capability" rows="3" placeholder="Share your detailed feedback in OFNR..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
+                    <textarea id="ofnr-tech-capability" rows="5" placeholder="Share your detailed feedback in OFNR..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div></div></div>
             </div>
 
             <!-- 4. Responsiveness to Chat (Presentation) -->
             <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
                 <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
                     4. "Responsiveness to chat" (Presentation)
-                </h2>
-
-                <ul class="list-disc pl-5 text-[11px] text-gray-700 space-y-0.5 bg-amber-50/60 p-2.5 rounded border border-amber-100">
+                </h2><details class="hc-guidelines"><summary>View Guidelines</summary><div class="hc-guideline-content"><ul class="list-disc pl-5 text-[11px] text-gray-700 space-y-0.5 bg-amber-50/60 p-2.5 rounded border border-amber-100">
                     <li>Reacting to and calling out chat responses.</li>
                     <li>Taking them individually if required and fostering participation in the process.</li>
                     <li>Ability to quickly grasp any key themes that emerge in the chat responses and reflect this to participants (useful when multiple responses pour in and it is not practical or connecting to read them all out).</li>
-                </ul>
-
-                <div class="overflow-x-auto">
+                </ul><div class="overflow-x-auto">
                     <table class="w-full text-[11px] border-collapse border border-amber-300">
                         <thead>
                             <tr class="bg-amber-100 text-gray-900">
@@ -319,49 +396,39 @@ th,td{overflow-wrap:anywhere}
                             </tr>
                         </tbody>
                     </table>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-gray-800 mb-1.5">
-                        Select Curve Point for "Responsiveness to chat" (Presentation)
-                    </label>
-                    <div class="flex flex-wrap gap-2">
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_chat" value="3" class="h-4 w-4 text-indigo-600">
+                </div></div></details><div class="hc-question-grid hc-grid-20-80"><div class="hc-question-left"><div class="hc-subheading">4a. Curve Point</div><div>
+                    
+                    <div class="hc-choice-list">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_chat" value="3" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 3</span>
                         </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_chat" value="2" class="h-4 w-4 text-indigo-600">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_chat" value="2" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 2</span>
                         </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_chat" value="1" class="h-4 w-4 text-indigo-600">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_chat" value="1" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 1</span>
                         </label>
                     </div>
-                </div>
-
-                <div>
+                </div></div><div class="hc-question-right"><div class="hc-subheading">4b. Detailed Feedback in OFNR</div><div>
                     <label for="ofnr-chat" class="block font-bold text-gray-800 mb-1">
                         Detail Feedback in OFNR on <strong>"Responsiveness to chat"</strong> (Presentation)
                     </label>
-                    <textarea id="ofnr-chat" rows="3" placeholder="Share your detailed feedback in OFNR..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
+                    <textarea id="ofnr-chat" rows="6" placeholder="Share your detailed feedback in OFNR..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div></div></div>
             </div>
 
             <!-- 5. Concept Clarity (Presentation) -->
             <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
                 <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
                     5. "Concept Clarity" (Presentation)
-                </h2>
-
-                <ul class="list-disc pl-5 text-[11px] text-gray-700 space-y-0.5 bg-blue-50/60 p-2.5 rounded border border-blue-100">
+                </h2><details class="hc-guidelines"><summary>View Guidelines</summary><div class="hc-guideline-content"><ul class="list-disc pl-5 text-[11px] text-gray-700 space-y-0.5 bg-blue-50/60 p-2.5 rounded border border-blue-100">
                     <li>Clarity in sharing of concepts, with simple, interactive delivery supported with relevant examples, preferably from own experience, so that it doesn't remain academic only.</li>
                     <li>Confidently answering questions of participants and making learning interesting through insightful answers.</li>
                     <li>Concept clarity can also be ascertained through your slides (pptx doc) if you make any.</li>
-                </ul>
-
-                <div class="overflow-x-auto">
+                </ul><div class="overflow-x-auto">
                     <table class="w-full text-[11px] border-collapse border border-blue-200">
                         <thead>
                             <tr class="bg-blue-100 text-gray-900">
@@ -435,58 +502,48 @@ th,td{overflow-wrap:anywhere}
                             </tr>
                         </tbody>
                     </table>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-gray-800 mb-1.5">
-                        Select Curve Point for "Concept Clarity" (Presentation)
-                    </label>
-                    <div class="flex flex-wrap gap-2">
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_concept" value="5" class="h-4 w-4 text-indigo-600">
+                </div></div></details><div class="hc-question-grid hc-grid-20-80"><div class="hc-question-left"><div class="hc-subheading">5a. Curve Point</div><div>
+                    
+                    <div class="hc-choice-list">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_concept" value="5" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 5</span>
                         </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_concept" value="4" class="h-4 w-4 text-indigo-600">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_concept" value="4" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 4</span>
                         </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_concept" value="3" class="h-4 w-4 text-indigo-600">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_concept" value="3" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 3</span>
                         </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_concept" value="2" class="h-4 w-4 text-indigo-600">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_concept" value="2" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 2</span>
                         </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_concept" value="1" class="h-4 w-4 text-indigo-600">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_concept" value="1" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 1</span>
                         </label>
                     </div>
-                </div>
-
-                <div>
+                </div></div><div class="hc-question-right"><div class="hc-subheading">5b. Detailed Feedback in OFNR</div><div>
                     <label for="ofnr-concept" class="block font-bold text-gray-800 mb-1">
                         Detail Feedback in OFNR on <strong>"Concept Clarity"</strong> (Presentation)
                     </label>
-                    <textarea id="ofnr-concept" rows="3" placeholder="Share your detailed feedback in OFNR..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
+                    <textarea id="ofnr-concept" rows="6" placeholder="Share your detailed feedback in OFNR..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div></div></div>
             </div>
 
             <!-- 6. Walking the Talk (Presentation) -->
             <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
                 <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
                     6. "Walking the Talk" (Presentation)
-                </h2>
-
-                <div class="text-[11px] text-gray-700 space-y-1.5 bg-amber-50/60 p-2.5 rounded border border-amber-100 leading-relaxed">
+                </h2><details class="hc-guidelines"><summary>View Guidelines</summary><div class="hc-guideline-content"><div class="text-[11px] text-gray-700 space-y-1.5 bg-amber-50/60 p-2.5 rounded border border-amber-100 leading-relaxed">
                     <p><strong>Quality of presence of presenter:</strong> Greeting, smiling, establishing warm/approachable presence through facial expressions.</p>
                     <p><strong>Connection of the presenter</strong> with Self and the participants. To what extent is the presenter listening and speaking in accord with LPoC, HC consciousness, principles and practices.</p>
                     <p><strong>Note:</strong> A strong connection with self means being aligned with inner values and principles and bringing your true, authentic self to interactions—including acknowledging vulnerability with composure (e.g., <em>"the mentee is not sure of the answer right now, will get back"</em>).</p>
                     <p class="text-gray-600 italic">Example of gap: Interrupting, usage of "should" / "must", alienating language, not empathizing, providing quick-fix solutions.</p>
-                </div>
-
-                <div class="overflow-x-auto">
+                </div><div class="overflow-x-auto">
                     <table class="w-full text-[11px] border-collapse border border-amber-300">
                         <thead>
                             <tr class="bg-amber-100 text-gray-900">
@@ -548,51 +605,44 @@ th,td{overflow-wrap:anywhere}
                             </tr>
                         </tbody>
                     </table>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-gray-800 mb-1.5">
-                        Select Curve Point for "Walking the Talk" (Presentation)
-                    </label>
-                    <div class="flex flex-wrap gap-2">
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_walking_talk" value="5" class="h-4 w-4 text-indigo-600">
+                </div></div></details><div class="hc-question-grid hc-grid-20-80"><div class="hc-question-left"><div class="hc-subheading">6a. Curve Point</div><div>
+                    
+                    <div class="hc-choice-list">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_walking_talk" value="5" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 5</span>
                         </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_walking_talk" value="4" class="h-4 w-4 text-indigo-600">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_walking_talk" value="4" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 4</span>
                         </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_walking_talk" value="3" class="h-4 w-4 text-indigo-600">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_walking_talk" value="3" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 3</span>
                         </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_walking_talk" value="2" class="h-4 w-4 text-indigo-600">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_walking_talk" value="2" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 2</span>
                         </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_walking_talk" value="1" class="h-4 w-4 text-indigo-600">
+                        <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
+                            <span class="hc-choice-bullet" aria-hidden="true">•</span><input type="radio" name="cp_walking_talk" value="1" class="h-4 w-4 text-indigo-600">
                             <span class="font-semibold">Curve Point 1</span>
                         </label>
                     </div>
-                </div>
-            </div>
-
-            <div class="border border-gray-200 rounded-lg p-3.5 bg-gray-50/40">
+                </div></div><div class="hc-question-right"><div class="hc-subheading">6b. Detailed Feedback in OFNR</div><div class="border border-gray-200 rounded-lg p-3.5 bg-gray-50/40">
                 <div>
                     <label for="ofnr-walking-talk" class="block font-bold text-gray-800 mb-1">Detail Feedback in OFNR on <strong>"Walking the Talk"</strong> (Presentation)</label>
-                    <textarea id="ofnr-walking-talk" rows="3" placeholder="Share your detailed feedback in OFNR on Walking the Talk..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    <textarea id="ofnr-walking-talk" rows="6" placeholder="Share your detailed feedback in OFNR on Walking the Talk..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
                 </div>
+            </div></div></div>
             </div>
-
-            <!-- 7. Time Management (Presentation) -->
+<!-- 7. Time Management (Presentation) -->
             <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
                 <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
                     7. "Time Management" (Presentation)
                 </h2>
 
-                <div class="space-y-2 bg-gray-50 p-3 rounded border border-gray-200">
+                <div class="hc-question-grid hc-grid-30-70"><div class="hc-question-left"><div class="hc-subheading">7a. Assessment</div><div class="space-y-2 bg-gray-50 p-3 rounded border border-gray-200">
                     <div class="text-[11px] font-semibold text-gray-700">Please answer Yes or No for both items:</div>
                     <div class="grid grid-cols-[1fr_auto_auto] gap-2 text-[11px] font-semibold"><span></span><span>Yes</span><span>No</span></div>
                     <div class="grid grid-cols-[1fr_auto_auto] gap-2 items-center">
@@ -603,14 +653,12 @@ th,td{overflow-wrap:anywhere}
                         <span>Did the mentee request agreement for any adjustments as needed?</span>
                         <input type="radio" name="tm_check_agreement" value="Yes" class="h-4 w-4"><input type="radio" name="tm_check_agreement" value="No" class="h-4 w-4">
                     </div>
-                </div>
-
-                <div>
+                </div></div><div class="hc-question-right"><div class="hc-subheading">7b. Detailed Feedback in OFNR</div><div>
                     <label for="ofnr-time-management" class="block font-bold text-gray-800 mb-1">
                         Detail Feedback in OFNR on <strong>"Time Management"</strong> (Presentation)
                     </label>
                     <textarea id="ofnr-time-management" rows="3" placeholder="Share your detailed feedback in OFNR on Time Management..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
+                </div></div></div>
             </div>
 
             <!-- Additional final mentor-only assessment from the original Google Form -->
@@ -618,7 +666,7 @@ th,td{overflow-wrap:anywhere}
                 <h2 class="font-bold text-sm text-indigo-900 border-b border-amber-100 pb-1.5">8. Presentation Related Topics</h2>
                 <p class="text-xs leading-relaxed">Depending on your overall feedback on this topic, choose one of the following options. Based on your choice, the forward path for the mentee will be decided at the end of this Phase 3 training.</p>
                 <p class="text-[11px] text-amber-800 font-semibold">At this stage, your opinion (answer) will not be visible to the mentee in the feedback email.</p>
-                <div class="space-y-2">
+                <div class="hc-recommendation-options">
                     <label class="flex items-center gap-2 border rounded-md bg-white px-3 py-2 cursor-pointer"><input type="radio" name="presentation_recommendation" value="Recommend" class="h-4 w-4"><span>Recommend</span></label>
                     <label class="flex items-center gap-2 border rounded-md bg-white px-3 py-2 cursor-pointer"><input type="radio" name="presentation_recommendation" value="Need Practice" class="h-4 w-4"><span>Need Practice</span></label>
                     <label class="flex items-center gap-2 border rounded-md bg-white px-3 py-2 cursor-pointer"><input type="radio" name="presentation_recommendation" value="Not Recommend" class="h-4 w-4"><span>Not Recommend</span></label>
@@ -824,14 +872,37 @@ th,td{overflow-wrap:anywhere}
             const pState = currentUser.ps_state || "N/A";
             const pCountry = currentUser.ps_country || "N/A";
 
+            infoEl.className = "flex-1 min-w-0 text-[11px] leading-snug overflow-hidden";
             infoEl.innerHTML = `
-                <div><strong>Name:</strong> ${pName}</div>
-                <div><strong>Unique ID Number:</strong> ${pId}</div>
-                <div><strong>Mobile Number:</strong> ${pMob}</div>
-                <div><strong>Email Address:</strong> ${pEmail}</div>
-                <div><strong>Centre:</strong> ${pCentre}</div>
-                <div><strong>State / Province:</strong> ${pState}</div>
-                <div><strong>Country:</strong> ${pCountry}</div>
+                <div class="hc-profile-mobile space-y-1">
+                    <div><strong>Name:</strong> ${pName}</div>
+                    <div><strong>Unique ID Number:</strong> ${pId}</div>
+                    <div><strong>Mobile Number:</strong> ${pMob}</div>
+                    <div><strong>Email Address:</strong> ${pEmail}</div>
+                    <div><strong>Centre:</strong> ${pCentre}</div>
+                    <div><strong>State / Province:</strong> ${pState}</div>
+                    <div><strong>Country:</strong> ${pCountry}</div>
+                </div>
+                <div class="hc-profile-desktop">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-3 gap-y-1">
+                        <div class="font-bold text-[10px] whitespace-nowrap">Name</div>
+                        <div class="font-bold text-[10px] whitespace-nowrap">Unique ID Number</div>
+                        <div class="font-bold text-[10px] whitespace-nowrap">Mobile Number</div>
+                        <div class="font-bold text-[10px] whitespace-nowrap">Email Address</div>
+                        <div class="font-bold text-[10px] whitespace-nowrap">Centre</div>
+                        <div class="font-bold text-[10px] whitespace-nowrap">State / Province</div>
+                        <div class="font-bold text-[10px] whitespace-nowrap">Country</div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-3 gap-y-1 mt-0.5">
+                        <div class="min-w-0 break-words">${pName}</div>
+                        <div class="min-w-0 break-words">${pId}</div>
+                        <div class="min-w-0 break-words">${pMob}</div>
+                        <div class="min-w-0 break-words">${pEmail}</div>
+                        <div class="min-w-0 break-words">${pCentre}</div>
+                        <div class="min-w-0 break-words">${pState}</div>
+                        <div class="min-w-0 break-words">${pCountry}</div>
+                    </div>
+                </div>
             `;
             syncFixedHeaderOffset();
         }
