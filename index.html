@@ -1549,14 +1549,26 @@ main#main-content {
             let pCountry = currentActiveUser.ps_country || "N/A";
 
             const headerInfo = document.getElementById('header-user-info');
+            headerInfo.className = "flex-1 min-w-0 text-[11px] leading-snug overflow-hidden";
             headerInfo.innerHTML = `
-                <div><strong>Name:</strong> ${pName}</div>
-                <div><strong>Unique ID Number:</strong> ${pId}</div>
-                <div><strong>Mobile Number:</strong> ${pMob}</div>
-                <div><strong>Email Address:</strong> ${pEmail}</div>
-                <div><strong>Centre:</strong> ${pCentre}</div>
-                <div><strong>State / Province:</strong> ${pState}</div>
-                <div><strong>Country:</strong> ${pCountry}</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-3 gap-y-1">
+                    <div class="font-bold text-[10px] whitespace-nowrap">Name</div>
+                    <div class="font-bold text-[10px] whitespace-nowrap">Unique ID Number</div>
+                    <div class="font-bold text-[10px] whitespace-nowrap">Mobile Number</div>
+                    <div class="font-bold text-[10px] whitespace-nowrap">Email Address</div>
+                    <div class="font-bold text-[10px] whitespace-nowrap">Centre</div>
+                    <div class="font-bold text-[10px] whitespace-nowrap">State / Province</div>
+                    <div class="font-bold text-[10px] whitespace-nowrap">Country</div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-3 gap-y-1 mt-0.5">
+                    <div class="min-w-0 break-words">${pName}</div>
+                    <div class="min-w-0 break-words">${pId}</div>
+                    <div class="min-w-0 break-words">${pMob}</div>
+                    <div class="min-w-0 break-words">${pEmail}</div>
+                    <div class="min-w-0 break-words">${pCentre}</div>
+                    <div class="min-w-0 break-words">${pState}</div>
+                    <div class="min-w-0 break-words">${pCountry}</div>
+                </div>
             `;
 
             let wId = (currentActiveUser.workshop_id || "").toString().trim().toUpperCase();
