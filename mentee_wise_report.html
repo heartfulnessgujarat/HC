@@ -161,6 +161,18 @@ th,td{overflow-wrap:anywhere}
 }
 </style>
 
+
+<style id="hc-report-single-column-layout">
+/* Keep every report section full-width, stacked vertically. */
+.grid,
+body.full-view .grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.grid > .panel,
+body.full-view .grid > .panel {
+  grid-column: 1 / -1 !important;
+}
+</style>
 </head>
 <body>
 <header><div class="wrap"><h1>Mentee Report Card</h1><p>Consolidated submissions and mentor feedback · Read-only report</p></div></header>
