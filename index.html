@@ -250,34 +250,6 @@ main#main-content {
 }
 </style>
 
-
-<style id="hc-mobile-profile-pair-layout">
-/* Mobile profile: full-width details first, action buttons together below. */
-@media (max-width: 639px) {
-  #app-header {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 10px !important;
-  }
-  #header-user-info {
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: 0 0 auto !important;
-  }
-  #app-header > div:last-child {
-    width: 100% !important;
-    flex-direction: row !important;
-    justify-content: flex-end !important;
-    align-items: center !important;
-    gap: 8px !important;
-  }
-  #app-header > div:last-child button {
-    min-height: 40px !important;
-    padding: 7px 14px !important;
-  }
-}
-</style>
-
 </head>
 
 <body class="bg-gray-50 min-h-screen flex flex-col justify-between text-xs sm:text-sm text-gray-800">
@@ -1577,42 +1549,9 @@ main#main-content {
             let pCountry = currentActiveUser.ps_country || "N/A";
 
             const headerInfo = document.getElementById('header-user-info');
-            headerInfo.className = "flex-1 min-w-0 w-full text-[11px] leading-snug overflow-hidden";
+            headerInfo.className = "flex-1 min-w-0 text-[11px] leading-snug overflow-hidden";
             headerInfo.innerHTML = `
-                <!-- Mobile: keep each label directly with its own value -->
-                <div class="grid grid-cols-2 gap-x-3 gap-y-2 sm:hidden">
-                    <div class="min-w-0">
-                        <div class="font-bold text-[10px]">Name</div>
-                        <div class="break-words">${pName}</div>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="font-bold text-[10px]">Unique ID Number</div>
-                        <div class="break-words">${pId}</div>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="font-bold text-[10px]">Mobile Number</div>
-                        <div class="break-words">${pMob}</div>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="font-bold text-[10px]">Email Address</div>
-                        <div class="break-words">${pEmail}</div>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="font-bold text-[10px]">Centre</div>
-                        <div class="break-words">${pCentre}</div>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="font-bold text-[10px]">State / Province</div>
-                        <div class="break-words">${pState}</div>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="font-bold text-[10px]">Country</div>
-                        <div class="break-words">${pCountry}</div>
-                    </div>
-                </div>
-
-                <!-- Tablet/Desktop: retain the existing labels row + values row -->
-                <div class="hidden sm:grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-3 gap-y-1">
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-3 gap-y-1">
                     <div class="font-bold text-[10px] whitespace-nowrap">Name</div>
                     <div class="font-bold text-[10px] whitespace-nowrap">Unique ID Number</div>
                     <div class="font-bold text-[10px] whitespace-nowrap">Mobile Number</div>
@@ -1621,7 +1560,7 @@ main#main-content {
                     <div class="font-bold text-[10px] whitespace-nowrap">State / Province</div>
                     <div class="font-bold text-[10px] whitespace-nowrap">Country</div>
                 </div>
-                <div class="hidden sm:grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-3 gap-y-1 mt-0.5">
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-3 gap-y-1 mt-0.5">
                     <div class="min-w-0 break-words">${pName}</div>
                     <div class="min-w-0 break-words">${pId}</div>
                     <div class="min-w-0 break-words">${pMob}</div>
