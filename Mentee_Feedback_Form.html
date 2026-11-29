@@ -1,19 +1,17 @@
 <!DOCTYPE html>
+
 <!-- HC Mentee Self-Evaluation linked to Recording Link | V2.6 | Submission-State Message Correction | 27-Nov-2026 -->
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="page-title">Heartful Communication | Mentee Self-Evaluation Form</title>
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title id="page-title">Heartful Communication | Mentee Self-Evaluation Form</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
         .hidden { display: none !important; }
         #fixed-top-shell {
             position: fixed;
@@ -112,602 +110,823 @@ th,td{overflow-wrap:anywhere}
 }
 
 </style>
-</head>
+<style id="hc-mentor-feedback-responsive-layout">
+/* Match the latest stable index.html profile and full-width content proportions. */
+.fixed-inner {
+  width: 94% !important; max-width: 1600px !important;
+  margin: 0 auto !important; box-sizing: border-box !important;
+}
+#main-content {
+  width: 94% !important; max-width: 1600px !important;
+  margin-left: auto !important; margin-right: auto !important;
+  padding-left: 0 !important; padding-right: 0 !important;
+  box-sizing: border-box !important;
+}
+#fixed-top-shell .bg-blue-50.border-blue-200 { width: 100% !important; box-sizing: border-box !important; }
+#fixed-profile-info { flex: 1 1 auto !important; min-width: 0 !important; }
+.hc-profile-mobile, .hc-profile-desktop { display: none !important; }
+@media (max-width: 639px) {
+  .hc-profile-mobile { display: block !important; }
+  .hc-profile-desktop { display: none !important; }
+  .fixed-inner { width: 100% !important; padding: 7px 10px !important; }
+  #main-content { width: 100% !important; padding-left: 12px !important; padding-right: 12px !important; }
+}
+@media (min-width: 640px) {
+  .hc-profile-mobile { display: none !important; }
+  .hc-profile-desktop { display: block !important; }
+}
 
+/* Desktop question grids: 50:50, 20:80 and 30:70. */
+.hc-question-grid { display: grid; gap: 14px; align-items: stretch; min-width: 0; }
+.hc-grid-50-50 { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.hc-grid-20-80 { grid-template-columns: minmax(0,1fr) minmax(0,4fr); }
+.hc-grid-30-70 { grid-template-columns: minmax(0,3fr) minmax(0,7fr); }
+.hc-question-left, .hc-question-right { min-width: 0; }
+.hc-subheading { font-size: 12px; font-weight: 700; color: #312e81; margin-bottom: 7px; }
+.hc-question-grid input[type="radio"] {
+  min-height: 0 !important; width: 16px !important; height: 16px !important; flex: 0 0 auto;
+}
+.hc-question-grid textarea { width: 100% !important; box-sizing: border-box !important; resize: vertical; }
+#ofnr-video-audio, #ofnr-tech-capability { min-height: 185px !important; }
+#ofnr-chat, #ofnr-concept, #ofnr-walking-talk { min-height: 230px !important; }
+#ofnr-time-management { min-height: 135px !important; }
+
+/* Optional guideline disclosure; all existing descriptive text and scoring tables remain intact. */
+.hc-guidelines { margin: 4px 0 12px; }
+.hc-guidelines > summary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  list-style: none; cursor: pointer; user-select: none;
+  background: #eef2ff; border: 1px solid #c7d2fe; color: #3730a3;
+  border-radius: 9px; padding: 8px 14px; font-size: 12px; font-weight: 700;
+}
+.hc-guidelines > summary::-webkit-details-marker { display: none; }
+.hc-guidelines > summary::before { content: "＋"; font-size: 14px; line-height: 1; }
+.hc-guidelines[open] > summary::before { content: "−"; }
+.hc-guideline-content { margin-top: 10px; display: grid; gap: 10px; }
+.hc-choice-list { display: flex; flex-direction: column; gap: 8px; }
+.hc-choice-bullet { color: #4f46e5; font-size: 18px; line-height: 1; flex: 0 0 auto; }
+.hc-recording-card { padding: 10px !important; }
+.hc-recommendation-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.hc-recommendation-options label { min-width: 0; justify-content: center; }
+
+@media (max-width: 767px) {
+  .hc-question-grid { grid-template-columns: minmax(0,1fr) !important; gap: 12px; }
+  #ofnr-video-audio, #ofnr-tech-capability,
+  #ofnr-chat, #ofnr-concept, #ofnr-walking-talk,
+  #ofnr-time-management { min-height: 155px !important; }
+  .hc-recommendation-options { grid-template-columns: minmax(0,1fr); }
+}
+</style><style id="hc-q7-feedback-height-alignment">
+@media (min-width: 768px) {
+  .hc-grid-30-70 .hc-question-right > div {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .hc-grid-30-70 .hc-question-right textarea {
+    flex: 1 1 auto;
+    min-height: 135px !important;
+    height: auto;
+  }
+}
+</style><style id="hc-form-width-image-final">
+/* Desktop with a mouse/trackpad: expand into the available browser width. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  #fixed-top-shell .fixed-inner {
+    width: 94% !important;
+    max-width: 1600px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  main#main-content, #main-content {
+    width: 94% !important;
+    max-width: 1600px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+#fixed-top-shell { height: auto !important; min-height: 0 !important; }
+#fixed-banner-wrap, #fixed-app-logo, #app-logo { display: none !important; }
+
+/* Android/iOS touch devices: retain the compact mobile layout even on tablets
+   or when the device is rotated to landscape. */
+@media (hover: none) and (pointer: coarse) {
+  #fixed-top-shell .fixed-inner,
+  main#main-content, #main-content {
+    width: calc(100% - 24px) !important;
+    max-width: none !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+  #fixed-top-shell .fixed-inner { padding: 7px 10px !important; }
+  main#main-content, #main-content {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+@media (max-width: 767px) {
+  #fixed-top-shell .fixed-inner,
+  main#main-content, #main-content {
+    width: calc(100% - 24px) !important;
+    max-width: none !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+  main#main-content, #main-content {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+</style><style id="hc-q7-column-height-fix">
+@media (min-width: 768px) {
+  .hc-grid-30-70 {
+    align-items: stretch !important;
+  }
+  .hc-grid-30-70 .hc-question-right {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+  }
+  .hc-grid-30-70 .hc-question-right > .hc-subheading {
+    display: block !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+    margin-bottom: 7px !important;
+  }
+  .hc-grid-30-70 .hc-question-right > div:not(.hc-subheading) {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .hc-grid-30-70 .hc-question-right textarea {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-height: 135px !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+  }
+}
+@media (max-width: 767px) {
+  .hc-grid-30-70 .hc-question-right {
+    display: block !important;
+    min-height: 0 !important;
+  }
+  .hc-grid-30-70 .hc-question-right > div:not(.hc-subheading) {
+    display: block !important;
+    height: auto !important;
+  }
+  .hc-grid-30-70 .hc-question-right textarea {
+    width: 100% !important;
+    min-height: 155px !important;
+    height: auto !important;
+  }
+}
+</style><style id="hc-profile-to-tabs-gap-adjustment">
+/* Desktop: bring the tab bar closer to the fixed profile header. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  main#main-content {
+    padding-top: 75px !important;
+  }
+}
+/* Touch/mobile devices retain their existing independently tuned spacing. */
+@media (hover: none) and (pointer: coarse), (max-width: 767px) {
+  main#main-content {
+    padding-top: clamp(145px, 42vw, 190px) !important;
+  }
+}
+</style><style id="hc-bilingual-guideline-controls">
+.hc-guideline-language { margin: 4px 0 12px; }
+.hc-guideline-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.hc-guideline-toggle {
+    flex: 1 1 170px; min-width: 0; min-height: 38px;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 8px 12px; border: 1px solid #c7d2fe; border-radius: 9px;
+    background: #eef2ff; color: #3730a3; font-size: 12px; font-weight: 700;
+    cursor: pointer;
+}
+.hc-guideline-toggle[aria-expanded="true"] {
+    background: #5146e5; border-color: #5146e5; color: #fff;
+}
+.hc-guideline-panel { margin-top: 10px; min-width: 0; }
+.hc-guideline-panel[hidden] { display: none !important; }
+.hc-hindi-guideline { font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif; line-height: 1.65; color: #172033; }
+.hc-hindi-guideline table { line-height: 1.6; }
+.hc-hindi-guideline li { margin-top: 2px; }
+@media (max-width: 420px) {
+    .hc-guideline-toggle { flex-basis: calc(50% - 4px); padding: 8px 6px; font-size: 11px; }
+    .hc-hindi-guideline table { font-size: 12px; }
+}
+</style><style id="hc-mentee-feedback-layout-tuning">
+.hc-question-grid { display:grid; gap:14px; align-items:stretch; min-width:0; }
+.hc-grid-50-50 { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.hc-grid-20-80 { grid-template-columns:minmax(0,1fr) minmax(0,4fr); }
+.hc-grid-30-70 { grid-template-columns:minmax(0,3fr) minmax(0,7fr); }
+.hc-question-left,.hc-question-right { min-width:0; }
+.hc-subheading { font-size:12px; font-weight:700; color:#312e81; margin-bottom:7px; }
+.hc-question-grid input[type="radio"] { min-height:0!important; width:16px!important; height:16px!important; flex:0 0 auto; }
+.hc-question-grid textarea { width:100%!important; box-sizing:border-box!important; resize:vertical; }
+#ofnr-video-audio,#ofnr-tech-capability { min-height:185px!important; }
+#ofnr-chat,#ofnr-concept,#ofnr-walking-talk { min-height:230px!important; }
+#ofnr-time-management { min-height:135px!important; }
+@media(max-width:767px){
+ .hc-question-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px;}
+ #ofnr-video-audio,#ofnr-tech-capability,#ofnr-chat,#ofnr-concept,#ofnr-walking-talk,#ofnr-time-management{min-height:155px!important;}
+}
+</style></head>
 <body class="bg-gray-50 min-h-screen flex flex-col justify-between text-xs sm:text-sm text-gray-800">
-
-    <!-- Fixed Top Banner Image + Participant Profile Card + Back to Main Screen -->
-    <div id="fixed-top-shell" class="no-print">
-        <div class="fixed-inner space-y-1.5">
+<!-- Fixed Top Banner Image + Participant Profile Card + Back to Main Screen -->
+<div class="no-print" id="fixed-top-shell">
+<div class="fixed-inner space-y-1.5">
 <div class="bg-blue-50 border border-blue-200 text-blue-900 shadow-sm rounded-lg p-2 flex items-start justify-between gap-2">
-                <div id="fixed-profile-info" class="text-[11px] leading-snug overflow-hidden">
-                    <!-- Populated dynamically via JS -->
-                </div>
-                <div class="flex flex-shrink-0 flex-col gap-1">
-                    <button type="button" onclick="goBackToMainScreen()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold py-1.5 px-2 rounded transition shadow leading-tight text-center">
-                        Back to<br>Main Screen
+<div class="text-[11px] leading-snug overflow-hidden" id="fixed-profile-info">
+<!-- Populated dynamically via JS -->
+</div>
+<div class="flex flex-shrink-0 flex-col gap-1">
+<button class="bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold py-1.5 px-2 rounded transition shadow leading-tight text-center" onclick="goBackToMainScreen()" type="button">
+                        Back to<br/>Main Screen
                     </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Main Container -->
-    <main id="main-content" class="max-w-md mx-auto w-full px-3 py-2.5 flex-grow space-y-3 no-print" style="padding-top: 195px;">
-
-        <!-- Tab Navigation -->
-        <div class="flex gap-2">
-            <button id="tab-btn-form" onclick="switchTab('form')" class="flex-1 py-2 px-3 rounded-md text-xs font-bold bg-indigo-600 text-white shadow-sm transition">
+</div>
+</div>
+</div>
+</div>
+<!-- Main Container -->
+<main class="max-w-md mx-auto w-full px-3 py-2.5 flex-grow space-y-3 no-print" id="main-content" style="padding-top: 195px;">
+<!-- Tab Navigation -->
+<div class="flex gap-2">
+<button class="flex-1 py-2 px-3 rounded-md text-xs font-bold bg-indigo-600 text-white shadow-sm transition" id="tab-btn-form" onclick="switchTab('form')">
                 Submit / Edit Self-Evaluation
             </button>
-            <button id="tab-btn-records" onclick="switchTab('records')" class="flex-1 py-2 px-3 rounded-md text-xs font-semibold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition">
-                Submitted Evaluations <span id="records-count-badge" class="ml-1 bg-gray-200 text-gray-800 text-[10px] px-1.5 py-0.5 rounded-full">0</span>
-            </button>
-        </div>
-
-        <!-- =========================================================
+<button class="flex-1 py-2 px-3 rounded-md text-xs font-semibold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition" id="tab-btn-records" onclick="switchTab('records')">
+                Submitted Evaluations <span class="ml-1 bg-gray-200 text-gray-800 text-[10px] px-1.5 py-0.5 rounded-full" id="records-count-badge">0</span>
+</button>
+</div>
+<!-- =========================================================
              TAB 1: SEQUENTIAL MENTEE SELF-EVALUATION FORM
              ========================================================= -->
-        <div id="panel-form" class="bg-white rounded-lg shadow-md border border-gray-200 p-4 sm:p-5 space-y-4">
-
-            <!-- Edit Mode Banner -->
-            <div id="edit-mode-banner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-md p-2.5 flex items-center justify-between text-xs">
-                <div>
-                    <strong>Editing Draft Submission</strong> &mdash; Make your updates below and click <em>Update Draft Self-Evaluation</em>.
+<div class="bg-white rounded-lg shadow-md border border-gray-200 p-4 sm:p-5 space-y-4" id="panel-form">
+<!-- Edit Mode Banner -->
+<div class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-md p-2.5 flex items-center justify-between text-xs" id="edit-mode-banner">
+<div>
+<strong>Editing Draft Submission</strong> — Make your updates below and click <em>Update Draft Self-Evaluation</em>.
                 </div>
-                <button type="button" onclick="cancelEditMode()" class="bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold px-2.5 py-1 rounded text-[11px]">
+<button class="bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold px-2.5 py-1 rounded text-[11px]" onclick="cancelEditMode()" type="button">
                     Cancel Edit
                 </button>
-            </div>
-
-            <!-- Introductory Note on Learning Curve -->
-            <div class="bg-blue-50 border-l-4 border-indigo-600 p-3 rounded-r-md text-xs text-gray-700 leading-relaxed space-y-1.5">
-                <p class="font-bold text-indigo-900">About This Self-Evaluation (Learning Curve Standpoint):</p>
-                <p>
+</div>
+<!-- Introductory Note on Learning Curve -->
+<div class="bg-blue-50 border-l-4 border-indigo-600 p-3 rounded-r-md text-xs text-gray-700 leading-relaxed space-y-1.5">
+<p class="font-bold text-indigo-900">About This Self-Evaluation (Learning Curve Standpoint):</p>
+<p>
                     Inspiration is taken from the word <strong>“learning curve”</strong>, which literally means the trajectory of learning and growth over time. We are trying to ascertain where you are in your journey of becoming an HC facilitator and where you need to be.
                 </p>
-                <p>
+<p>
                     It is <strong>not a judging or rating parameter</strong>, but a specific measure of your progress standpoint. It gives a clear understanding of the expectations of the mentoring process and helps both you and your mentors reflect constructively on your growth.
                 </p>
-            </div>
-
-            <div class="border border-indigo-200 rounded-lg p-3.5 bg-indigo-50/50 space-y-2">
-                <label for="recording-submission-select" class="block font-bold text-indigo-900">
+</div>
+<div class="border border-indigo-200 rounded-lg p-3.5 bg-indigo-50/50 space-y-2">
+<label class="block font-bold text-indigo-900" for="recording-submission-select">
                     1. Select the Recording Link submission for this self-evaluation
                 </label>
-                <select id="recording-submission-select" onchange="handleRecordingSelectionChange()" class="w-full px-3 py-2 border border-indigo-300 rounded-md bg-white text-xs">
-                    <option value="">Loading your eligible recording submissions...</option>
-                </select>
-                <p class="text-[11px] text-gray-600">Choose the recording you watched. Date, module, section and recording link will be fetched automatically.</p>
-                <div id="recording-empty-state" class="hidden rounded-md border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-relaxed text-amber-900" role="status" aria-live="polite"></div>
-                <div id="selected-recording-details" class="hidden rounded-md border border-indigo-100 bg-white p-2.5 text-[11px] leading-relaxed"></div>
-                <div id="recording-feedback-state" class="hidden text-[11px] font-semibold rounded p-2"></div>
-            </div>
-
-            <!-- 2. Video/Audio Clarity (Presentation) -->
-            <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
-                <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
+<select class="w-full px-3 py-2 border border-indigo-300 rounded-md bg-white text-xs" id="recording-submission-select" onchange="handleRecordingSelectionChange()">
+<option value="">Loading your eligible recording submissions...</option>
+</select>
+<p class="text-[11px] text-gray-600">Choose the recording you watched. Date, module, section and recording link will be fetched automatically.</p>
+<div aria-live="polite" class="hidden rounded-md border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-relaxed text-amber-900" id="recording-empty-state" role="status"></div>
+<div class="hidden rounded-md border border-indigo-100 bg-white p-2.5 text-[11px] leading-relaxed" id="selected-recording-details"></div>
+<div class="hidden text-[11px] font-semibold rounded p-2" id="recording-feedback-state"></div>
+</div>
+<!-- 2. Video/Audio Clarity (Presentation) -->
+<div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
+<h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
                     2. Video / Audio Clarity (Presentation)
                 </h2>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-xs border-collapse">
-                        <thead>
-                            <tr class="bg-gray-100 text-gray-700">
-                                <th class="text-left p-2 border border-gray-200">Checkpoints</th>
-                                <th class="text-center p-2 border border-gray-200 w-16">Yes</th>
-                                <th class="text-center p-2 border border-gray-200 w-16">No</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="p-2 border border-gray-200">Was I presenting within the frame?</td>
-                                <td class="p-2 border border-gray-200 text-center"><input type="radio" name="va_within_frame" value="Yes" class="h-4 w-4 text-indigo-600"></td>
-                                <td class="p-2 border border-gray-200 text-center"><input type="radio" name="va_within_frame" value="No" class="h-4 w-4 text-indigo-600"></td>
-                            </tr>
-                            <tr class="bg-gray-50/50">
-                                <td class="p-2 border border-gray-200">Was I visible and audible clearly?</td>
-                                <td class="p-2 border border-gray-200 text-center"><input type="radio" name="va_visible_audible" value="Yes" class="h-4 w-4 text-indigo-600"></td>
-                                <td class="p-2 border border-gray-200 text-center"><input type="radio" name="va_visible_audible" value="No" class="h-4 w-4 text-indigo-600"></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
 
-                <div>
-                    <label for="ofnr-video-audio" class="block font-bold text-gray-800 mb-1">
+<div class="hc-question-grid hc-grid-50-50"><div class="hc-question-left"><div class="hc-subheading">2a. Video / Audio Clarity</div><div class="overflow-x-auto">
+<table class="w-full text-xs border-collapse">
+<thead>
+<tr class="bg-gray-100 text-gray-700">
+<th class="text-left p-2 border border-gray-200">Checkpoints</th>
+<th class="text-center p-2 border border-gray-200 w-16">Yes</th>
+<th class="text-center p-2 border border-gray-200 w-16">No</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="p-2 border border-gray-200">Was I presenting within the frame?</td>
+<td class="p-2 border border-gray-200 text-center"><input class="h-4 w-4 text-indigo-600" name="va_within_frame" type="radio" value="Yes"/></td>
+<td class="p-2 border border-gray-200 text-center"><input class="h-4 w-4 text-indigo-600" name="va_within_frame" type="radio" value="No"/></td>
+</tr>
+<tr class="bg-gray-50/50">
+<td class="p-2 border border-gray-200">Was I visible and audible clearly?</td>
+<td class="p-2 border border-gray-200 text-center"><input class="h-4 w-4 text-indigo-600" name="va_visible_audible" type="radio" value="Yes"/></td>
+<td class="p-2 border border-gray-200 text-center"><input class="h-4 w-4 text-indigo-600" name="va_visible_audible" type="radio" value="No"/></td>
+</tr>
+</tbody>
+</table>
+</div></div><div class="hc-question-right"><div class="hc-subheading">2b. Detailed Feedback in OFNR</div><div>
+<label class="block font-bold text-gray-800 mb-1" for="ofnr-video-audio">
                         Detail Feedback in OFNR on <strong>Video/Audio Clarity</strong> (Presentation)
                     </label>
-                    <textarea id="ofnr-video-audio" rows="3" placeholder="Share your observations, feelings, needs, and requests (OFNR)..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
-            </div>
-
-            <!-- 3. Technical Capability (Presentation) -->
-            <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
-                <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
+<textarea class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" id="ofnr-video-audio" placeholder="Share your observations, feelings, needs, and requests (OFNR)..." rows="3"></textarea>
+</div></div></div></div>
+<!-- 3. Technical Capability (Presentation) -->
+<div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
+<h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
                     3. "Technical Capability" (Presentation)
                 </h2>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-xs border-collapse">
-                        <thead>
-                            <tr class="bg-gray-100 text-gray-700">
-                                <th class="text-left p-2 border border-gray-200">Checkpoints</th>
-                                <th class="text-center p-2 border border-gray-200 w-16">Yes</th>
-                                <th class="text-center p-2 border border-gray-200 w-16">No</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="p-2 border border-gray-200">I was able to multitask - sharing screen, using chat, sharing emoticons while presenting.</td>
-                                <td class="p-2 border border-gray-200 text-center"><input type="radio" name="tech_multitask" value="Yes" class="h-4 w-4 text-indigo-600"></td>
-                                <td class="p-2 border border-gray-200 text-center"><input type="radio" name="tech_multitask" value="No" class="h-4 w-4 text-indigo-600"></td>
-                            </tr>
-                            <tr class="bg-gray-50/50">
-                                <td class="p-2 border border-gray-200">I possess working knowledge of pptx - making slides (if required), downloading and then presenting slides on full screen.</td>
-                                <td class="p-2 border border-gray-200 text-center"><input type="radio" name="tech_pptx" value="Yes" class="h-4 w-4 text-indigo-600"></td>
-                                <td class="p-2 border border-gray-200 text-center"><input type="radio" name="tech_pptx" value="No" class="h-4 w-4 text-indigo-600"></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
 
-                <div>
-                    <label for="ofnr-tech-capability" class="block font-bold text-gray-800 mb-1">
+<div class="hc-question-grid hc-grid-50-50"><div class="hc-question-left"><div class="hc-subheading">3a. Technical Capability</div><div class="overflow-x-auto">
+<table class="w-full text-xs border-collapse">
+<thead>
+<tr class="bg-gray-100 text-gray-700">
+<th class="text-left p-2 border border-gray-200">Checkpoints</th>
+<th class="text-center p-2 border border-gray-200 w-16">Yes</th>
+<th class="text-center p-2 border border-gray-200 w-16">No</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="p-2 border border-gray-200">I was able to multitask - sharing screen, using chat, sharing emoticons while presenting.</td>
+<td class="p-2 border border-gray-200 text-center"><input class="h-4 w-4 text-indigo-600" name="tech_multitask" type="radio" value="Yes"/></td>
+<td class="p-2 border border-gray-200 text-center"><input class="h-4 w-4 text-indigo-600" name="tech_multitask" type="radio" value="No"/></td>
+</tr>
+<tr class="bg-gray-50/50">
+<td class="p-2 border border-gray-200">I possess working knowledge of pptx - making slides (if required), downloading and then presenting slides on full screen.</td>
+<td class="p-2 border border-gray-200 text-center"><input class="h-4 w-4 text-indigo-600" name="tech_pptx" type="radio" value="Yes"/></td>
+<td class="p-2 border border-gray-200 text-center"><input class="h-4 w-4 text-indigo-600" name="tech_pptx" type="radio" value="No"/></td>
+</tr>
+</tbody>
+</table>
+</div></div><div class="hc-question-right"><div class="hc-subheading">3b. Detailed Feedback in OFNR</div><div>
+<label class="block font-bold text-gray-800 mb-1" for="ofnr-tech-capability">
                         Detail Feedback in OFNR on <strong>"Technical Capability"</strong> (Presentation)
                     </label>
-                    <textarea id="ofnr-tech-capability" rows="3" placeholder="Share your detailed feedback in OFNR..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
-            </div>
-
-            <!-- 4. Responsiveness to Chat (Presentation) -->
-            <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
-                <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
+<textarea class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" id="ofnr-tech-capability" placeholder="Share your detailed feedback in OFNR..." rows="3"></textarea>
+</div></div></div></div>
+<!-- 4. Responsiveness to Chat (Presentation) -->
+<div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
+<h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
                     4. "Responsiveness to chat" (Presentation)
                 </h2>
 
-                <ul class="list-disc pl-5 text-[11px] text-gray-700 space-y-0.5 bg-amber-50/60 p-2.5 rounded border border-amber-100">
-                    <li>Reacting to and calling out chat responses.</li>
-                    <li>Taking them individually if required and fostering participation in the process.</li>
-                    <li>Ability to quickly grasp any key themes that emerge in the chat responses and reflect this to participants (useful when multiple responses pour in and it is not practical or connecting to read them all out).</li>
-                </ul>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-[11px] border-collapse border border-amber-300">
-                        <thead>
-                            <tr class="bg-amber-100 text-gray-900">
-                                <th class="p-2 border border-amber-300 text-center w-16">Curve Point</th>
-                                <th class="p-2 border border-amber-300 text-left">Description (Responsiveness to chat)</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-amber-50/40">
-                            <tr>
-                                <td class="p-2 border border-amber-300 text-center font-bold text-sm">3</td>
-                                <td class="p-2 border border-amber-300">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>I <strong>respond promptly and consistently</strong> to messages or queries.</li>
-                                        <li>Responses are <strong>clear, thoughtful, and show active engagement</strong> with the discussion.</li>
-                                        <li><strong>Paraphrased</strong> the participant's question OR tried to <strong>empathise</strong> with the participants sensing into their feelings and needs when the situation was very alive in the participant.</li>
-                                        <li>I ask <strong>follow-up questions</strong> and provide relevant input (whenever required).</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="p-2 border border-amber-300 text-center font-bold text-sm">2</td>
-                                <td class="p-2 border border-amber-300">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>I respond within a reasonable timeframe, but there may be occasional delays or <strong>incomplete</strong> responses.</li>
-                                        <li>My contributions are generally relevant, though sometimes <strong>they lack depth</strong>.</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="p-2 border border-amber-300 text-center font-bold text-sm">1</td>
-                                <td class="p-2 border border-amber-300">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>I may be <strong>slow to respond or rarely engage</strong> in the conversation.</li>
-                                        <li>My responses may be <strong>brief or incomplete</strong>.</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
 
-                <div>
-                    <label class="block font-bold text-gray-800 mb-1.5">
+
+<details class="hc-guidelines"><summary>View Guidelines</summary><div class="hc-guideline-content"><ul class="list-disc pl-5 text-[11px] text-gray-700 space-y-0.5 bg-amber-50/60 p-2.5 rounded border border-amber-100">
+<li>Reacting to and calling out chat responses.</li>
+<li>Taking them individually if required and fostering participation in the process.</li>
+<li>Ability to quickly grasp any key themes that emerge in the chat responses and reflect this to participants (useful when multiple responses pour in and it is not practical or connecting to read them all out).</li>
+</ul><div class="overflow-x-auto">
+<table class="w-full text-[11px] border-collapse border border-amber-300">
+<thead>
+<tr class="bg-amber-100 text-gray-900">
+<th class="p-2 border border-amber-300 text-center w-16">Curve Point</th>
+<th class="p-2 border border-amber-300 text-left">Description (Responsiveness to chat)</th>
+</tr>
+</thead>
+<tbody class="bg-amber-50/40">
+<tr>
+<td class="p-2 border border-amber-300 text-center font-bold text-sm">3</td>
+<td class="p-2 border border-amber-300">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>I <strong>respond promptly and consistently</strong> to messages or queries.</li>
+<li>Responses are <strong>clear, thoughtful, and show active engagement</strong> with the discussion.</li>
+<li><strong>Paraphrased</strong> the participant's question OR tried to <strong>empathise</strong> with the participants sensing into their feelings and needs when the situation was very alive in the participant.</li>
+<li>I ask <strong>follow-up questions</strong> and provide relevant input (whenever required).</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="p-2 border border-amber-300 text-center font-bold text-sm">2</td>
+<td class="p-2 border border-amber-300">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>I respond within a reasonable timeframe, but there may be occasional delays or <strong>incomplete</strong> responses.</li>
+<li>My contributions are generally relevant, though sometimes <strong>they lack depth</strong>.</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="p-2 border border-amber-300 text-center font-bold text-sm">1</td>
+<td class="p-2 border border-amber-300">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>I may be <strong>slow to respond or rarely engage</strong> in the conversation.</li>
+<li>My responses may be <strong>brief or incomplete</strong>.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</div></div></details><div class="hc-question-grid hc-grid-20-80"><div class="hc-question-left"><div class="hc-subheading">4a. Curve Point</div><div>
+<label class="block font-bold text-gray-800 mb-1.5">
                         Select Curve Point for "Responsiveness to chat" (Presentation)
                     </label>
-                    <div class="flex flex-wrap gap-2">
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_chat" value="3" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 3</span>
-                        </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_chat" value="2" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 2</span>
-                        </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_chat" value="1" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 1</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div>
-                    <label for="ofnr-chat" class="block font-bold text-gray-800 mb-1">
+<div class="flex flex-wrap gap-2">
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_chat" type="radio" value="3"/>
+<span class="font-semibold">Curve Point 3</span>
+</label>
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_chat" type="radio" value="2"/>
+<span class="font-semibold">Curve Point 2</span>
+</label>
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_chat" type="radio" value="1"/>
+<span class="font-semibold">Curve Point 1</span>
+</label>
+</div>
+</div></div><div class="hc-question-right"><div class="hc-subheading">4b. Detailed Feedback in OFNR</div><div>
+<label class="block font-bold text-gray-800 mb-1" for="ofnr-chat">
                         Detail Feedback in OFNR on <strong>"Responsiveness to chat"</strong> (Presentation)
                     </label>
-                    <textarea id="ofnr-chat" rows="3" placeholder="Share your detailed feedback in OFNR..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
-            </div>
-
-            <!-- 5. Concept Clarity (Presentation) -->
-            <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
-                <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
+<textarea class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" id="ofnr-chat" placeholder="Share your detailed feedback in OFNR..." rows="3"></textarea>
+</div></div></div></div>
+<!-- 5. Concept Clarity (Presentation) -->
+<div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
+<h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
                     5. "Concept Clarity" (Presentation)
                 </h2>
 
-                <ul class="list-disc pl-5 text-[11px] text-gray-700 space-y-0.5 bg-blue-50/60 p-2.5 rounded border border-blue-100">
-                    <li>Clarity in sharing of concepts, with simple, interactive delivery supported with relevant examples, preferably from own experience, so that it doesn't remain academic only.</li>
-                    <li>Confidently answering questions of participants and making learning interesting through insightful answers.</li>
-                    <li>Concept clarity can also be ascertained through your slides (pptx doc) if you make any.</li>
-                </ul>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-[11px] border-collapse border border-blue-200">
-                        <thead>
-                            <tr class="bg-blue-100 text-gray-900">
-                                <th class="p-2 border border-blue-200 text-center w-16">Curve Point</th>
-                                <th class="p-2 border border-blue-200 text-left">Description (Concept Clarity)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="p-2 border border-blue-200 text-center font-bold text-sm">5</td>
-                                <td class="p-2 border border-blue-200">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>I demonstrate <strong>exceptional clarity</strong> in explaining concepts.</li>
-                                        <li>The delivery is <strong>clear, simple, and interactive</strong>, with a focus on making NVC principles easy to understand.</li>
-                                        <li>I <strong>consistently use relevant, relatable examples</strong> (including personal experiences) to connect theory to real-world situations.</li>
-                                        <li>I answer participants’ questions <strong>confidently and insightfully</strong>, providing thoughtful and detailed responses that deepen understanding.</li>
-                                        <li>I am <strong>confident and flexible reflecting back</strong> the essence of what I understand of a question or contribution, and can use the questions to support the questioner’s own learning, or open them out to others.</li>
-                                        <li>My <strong>slides</strong> (if used) are well-designed, visually engaging, and enhance the clarity of the concept.</li>
-                                        <li>The overall presentation fosters interest, and participants leave with a solid understanding of the topic.</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                            <tr class="bg-gray-50/50">
-                                <td class="p-2 border border-blue-200 text-center font-bold text-sm">4</td>
-                                <td class="p-2 border border-blue-200">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>I explain concepts with <strong>good clarity and simplicity</strong>.</li>
-                                        <li>I offer clear explanations and use examples.</li>
-                                        <li>My delivery is interactive, though there could be slightly more participant involvement at times.</li>
-                                        <li>I answer most questions confidently, with insightful responses that generally enhance understanding.</li>
-                                        <li>I am able to reflect back my understanding of a question or contribution, and may sometimes use questions to support the questioner’s own learning, or open them out to others.</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="p-2 border border-blue-200 text-center font-bold text-sm">3</td>
-                                <td class="p-2 border border-blue-200">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>I provide adequate accuracy in explaining concepts, but my <strong>explanations may sometimes lack clarity</strong> or may not be as engaging.</li>
-                                        <li>I try to use examples, but these may not always feel relevant to the topic or feel vague.</li>
-                                        <li>While I answer questions, some answers may <strong>lack depth</strong> or might not fully clarify the concept for participants.</li>
-                                        <li>I am not at ease reflecting back accurately my understanding of a question or contribution, or of using questions to support the questioner’s own learning, or opening them out to others.</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                            <tr class="bg-gray-50/50">
-                                <td class="p-2 border border-blue-200 text-center font-bold text-sm">2</td>
-                                <td class="p-2 border border-blue-200">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>My explanations of concepts are <strong>sometimes unclear or overly complex</strong>.</li>
-                                        <li>I may have struggled to break down ideas in simple terms, and the delivery can feel one-sided or lack interaction.</li>
-                                        <li>I offer examples, but these may be vague or not clearly connected to the topic at hand.</li>
-                                        <li>Answers to questions may be <strong>unclear or incomplete</strong>, leaving some confusion among participants.</li>
-                                        <li>I do not reflect back understanding of a question or engage the questioner.</li>
-                                        <li>Overall, the presentation may not fully engage participants or may require follow-up to clarify key concepts.</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="p-2 border border-blue-200 text-center font-bold text-sm">1</td>
-                                <td class="p-2 border border-blue-200">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>I struggle with clarity in explaining concepts.</li>
-                                        <li>I feel my explanations are either overly complex or too vague, making it difficult for participants to grasp the material.</li>
-                                        <li>I rarely use examples, or the examples provided are irrelevant, leaving the learning feeling academic or disconnected from real-world application.</li>
-                                        <li>Responses to questions are often inaccurate, unclear, or lack sufficient detail, leading to confusion.</li>
-                                        <li>I do not reflect back understanding of a question or engage the questioner.</li>
-                                        <li>The delivery lacks engagement, and participants may leave with a limited understanding of the topic.</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
 
-                <div>
-                    <label class="block font-bold text-gray-800 mb-1.5">
+
+<div class="hc-guideline-language" data-guideline-group="concept"><div class="hc-guideline-controls"><button aria-expanded="false" class="hc-guideline-toggle" data-guideline-toggle="eng" type="button">View Guidelines in Eng</button><button aria-expanded="false" class="hc-guideline-toggle" data-guideline-toggle="hin" type="button">View Guidelines in Hindi</button></div><div class="hc-guideline-panel hc-guideline-content" data-guideline-panel="eng" hidden="True"><ul class="list-disc pl-5 text-[11px] text-gray-700 space-y-0.5 bg-blue-50/60 p-2.5 rounded border border-blue-100">
+<li>Clarity in sharing of concepts, with simple, interactive delivery supported with relevant examples, preferably from own experience, so that it doesn't remain academic only.</li>
+<li>Confidently answering questions of participants and making learning interesting through insightful answers.</li>
+<li>Concept clarity can also be ascertained through your slides (pptx doc) if you make any.</li>
+</ul><div class="overflow-x-auto">
+<table class="w-full text-[11px] border-collapse border border-blue-200">
+<thead>
+<tr class="bg-blue-100 text-gray-900">
+<th class="p-2 border border-blue-200 text-center w-16">Curve Point</th>
+<th class="p-2 border border-blue-200 text-left">Description (Concept Clarity)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="p-2 border border-blue-200 text-center font-bold text-sm">5</td>
+<td class="p-2 border border-blue-200">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>I demonstrate <strong>exceptional clarity</strong> in explaining concepts.</li>
+<li>The delivery is <strong>clear, simple, and interactive</strong>, with a focus on making NVC principles easy to understand.</li>
+<li>I <strong>consistently use relevant, relatable examples</strong> (including personal experiences) to connect theory to real-world situations.</li>
+<li>I answer participants’ questions <strong>confidently and insightfully</strong>, providing thoughtful and detailed responses that deepen understanding.</li>
+<li>I am <strong>confident and flexible reflecting back</strong> the essence of what I understand of a question or contribution, and can use the questions to support the questioner’s own learning, or open them out to others.</li>
+<li>My <strong>slides</strong> (if used) are well-designed, visually engaging, and enhance the clarity of the concept.</li>
+<li>The overall presentation fosters interest, and participants leave with a solid understanding of the topic.</li>
+</ul>
+</td>
+</tr>
+<tr class="bg-gray-50/50">
+<td class="p-2 border border-blue-200 text-center font-bold text-sm">4</td>
+<td class="p-2 border border-blue-200">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>I explain concepts with <strong>good clarity and simplicity</strong>.</li>
+<li>I offer clear explanations and use examples.</li>
+<li>My delivery is interactive, though there could be slightly more participant involvement at times.</li>
+<li>I answer most questions confidently, with insightful responses that generally enhance understanding.</li>
+<li>I am able to reflect back my understanding of a question or contribution, and may sometimes use questions to support the questioner’s own learning, or open them out to others.</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="p-2 border border-blue-200 text-center font-bold text-sm">3</td>
+<td class="p-2 border border-blue-200">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>I provide adequate accuracy in explaining concepts, but my <strong>explanations may sometimes lack clarity</strong> or may not be as engaging.</li>
+<li>I try to use examples, but these may not always feel relevant to the topic or feel vague.</li>
+<li>While I answer questions, some answers may <strong>lack depth</strong> or might not fully clarify the concept for participants.</li>
+<li>I am not at ease reflecting back accurately my understanding of a question or contribution, or of using questions to support the questioner’s own learning, or opening them out to others.</li>
+</ul>
+</td>
+</tr>
+<tr class="bg-gray-50/50">
+<td class="p-2 border border-blue-200 text-center font-bold text-sm">2</td>
+<td class="p-2 border border-blue-200">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>My explanations of concepts are <strong>sometimes unclear or overly complex</strong>.</li>
+<li>I may have struggled to break down ideas in simple terms, and the delivery can feel one-sided or lack interaction.</li>
+<li>I offer examples, but these may be vague or not clearly connected to the topic at hand.</li>
+<li>Answers to questions may be <strong>unclear or incomplete</strong>, leaving some confusion among participants.</li>
+<li>I do not reflect back understanding of a question or engage the questioner.</li>
+<li>Overall, the presentation may not fully engage participants or may require follow-up to clarify key concepts.</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="p-2 border border-blue-200 text-center font-bold text-sm">1</td>
+<td class="p-2 border border-blue-200">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>I struggle with clarity in explaining concepts.</li>
+<li>I feel my explanations are either overly complex or too vague, making it difficult for participants to grasp the material.</li>
+<li>I rarely use examples, or the examples provided are irrelevant, leaving the learning feeling academic or disconnected from real-world application.</li>
+<li>Responses to questions are often inaccurate, unclear, or lack sufficient detail, leading to confusion.</li>
+<li>I do not reflect back understanding of a question or engage the questioner.</li>
+<li>The delivery lacks engagement, and participants may leave with a limited understanding of the topic.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</div></div><div class="hc-guideline-panel hc-guideline-content" data-guideline-panel="hin" hidden="True">
+<div class="hc-hindi-guideline" lang="hi">
+<p><strong>अवधारणा (Concept) स्पष्टता</strong></p>
+<ul class="list-disc pl-5 space-y-1">
+<li>अवधारणाओं को साझा करने में स्पष्टता, सरल और संवादात्मक प्रस्तुति, प्रासंगिक उदाहरणों के साथ, अधिमानतः अपने अनुभव से, ताकि यह केवल अकादमिक न रहे।</li>
+<li>आत्मविश्वास से प्रतिभागियों के प्रश्नों का उत्तर देना और व्यावहारिक उत्तरों के माध्यम से सीखने को रोचक बनाना।</li>
+<li>यदि स्लाइड (PPT दस्तावेज़) बनाए जाते हैं, तो उनके माध्यम से भी अवधारणा की स्पष्टता देखी जा सकती है।</li>
+</ul>
+<div class="overflow-x-auto"><table class="w-full text-[11px] border-collapse border border-blue-200"><thead><tr class="bg-blue-100"><th class="p-2 border border-blue-200 w-20">वक्र बिंदु</th><th class="p-2 border border-blue-200 text-left">विवरण (अवधारणा स्पष्टता)</th></tr></thead><tbody>
+<tr><td class="p-2 border border-blue-200 text-center font-bold">5</td><td class="p-2 border border-blue-200"><ul class="list-disc pl-4 space-y-1"><li>प्रशिक्षु अवधारणाओं को समझाने में असाधारण स्पष्टता प्रदर्शित करता है।</li><li>उनकी प्रस्तुति स्पष्ट, सरल और संवादात्मक है, जिसमें NVC सिद्धांतों को समझने में आसान बनाने पर ध्यान केंद्रित किया गया है।</li><li>वे सिद्धांतों को वास्तविक दुनिया की स्थितियों से जोड़ने के लिए लगातार प्रासंगिक, संबंधित उदाहरणों (व्यक्तिगत अनुभवों सहित) का उपयोग करते हैं।</li><li>वे प्रतिभागियों के प्रश्नों का आत्मविश्वास और गहनता से उत्तर देते हैं तथा विचारशील और विस्तृत प्रतिक्रियाएँ देते हैं जो समझ को गहरा करती हैं।</li><li>वे किसी प्रश्न या योगदान के बारे में अपनी समझ का सार प्रस्तुत करने में आत्मविश्वासी और लचीले होते हैं। वे प्रश्नों का उपयोग प्रश्नकर्ता के स्वयं के सीखने में सहायता के लिए या प्रश्न को दूसरों के लिए खोलने हेतु कर सकते हैं।</li><li>उनकी स्लाइडें (यदि उपयोग की जाती हैं) अच्छी तरह डिज़ाइन की गई, आकर्षक और अवधारणा की स्पष्टता बढ़ाने वाली होती हैं।</li><li>समग्र प्रस्तुति रुचि को बढ़ावा देती है और प्रतिभागी विषय की ठोस समझ के साथ जाते हैं।</li></ul></td></tr>
+<tr><td class="p-2 border border-blue-200 text-center font-bold">4</td><td class="p-2 border border-blue-200"><ul class="list-disc pl-4 space-y-1"><li>प्रशिक्षु अवधारणाओं को स्पष्टता और सरलता से समझाता है।</li><li>वे स्पष्ट व्याख्याएँ देते हैं और उदाहरणों का उपयोग करते हैं।</li><li>उनकी प्रस्तुति संवादात्मक होती है, हालाँकि कभी-कभी प्रतिभागियों की थोड़ी अधिक भागीदारी हो सकती है।</li><li>वे अधिकांश प्रश्नों का आत्मविश्वास से उत्तर देते हैं और उनके उत्तर व्यावहारिक होते हैं जो आम तौर पर समझ को बढ़ाते हैं।</li><li>वे किसी प्रश्न या योगदान के बारे में अपनी समझ को प्रतिबिंबित कर सकते हैं और कभी-कभी प्रश्नकर्ता के सीखने का समर्थन करने या प्रश्न को दूसरों के लिए खोलने हेतु प्रश्नों का उपयोग कर सकते हैं।</li></ul></td></tr>
+<tr><td class="p-2 border border-blue-200 text-center font-bold">3</td><td class="p-2 border border-blue-200"><ul class="list-disc pl-4 space-y-1"><li>प्रशिक्षु अवधारणाओं को समझाने में पर्याप्त सटीकता देता है, लेकिन कभी-कभी स्पष्टीकरण में स्पष्टता की कमी हो सकती है या वे उतने आकर्षक नहीं होते।</li><li>वे उदाहरणों का उपयोग करने का प्रयास करते हैं, लेकिन वे हमेशा विषय से प्रासंगिक या स्पष्ट नहीं होते।</li><li>प्रश्नों के उत्तर देते समय कुछ उत्तरों में गहराई की कमी हो सकती है या प्रतिभागियों के लिए अवधारणा पूरी तरह स्पष्ट नहीं हो सकती।</li><li>वे किसी प्रश्न या योगदान के बारे में अपनी समझ को सटीक रूप से व्यक्त करने या प्रश्नकर्ता के सीखने में सहायता के लिए प्रश्नों का उपयोग करने में सहज नहीं होते।</li></ul></td></tr>
+<tr><td class="p-2 border border-blue-200 text-center font-bold">2</td><td class="p-2 border border-blue-200"><ul class="list-disc pl-4 space-y-1"><li>प्रशिक्षु द्वारा अवधारणाओं की व्याख्या कभी-कभी अस्पष्ट या अत्यधिक जटिल होती है।</li><li>उन्हें विचारों को सरल शब्दों में समझाने में कठिनाई हो सकती है और प्रस्तुति एकतरफ़ा या संवादहीन लग सकती है।</li><li>वे उदाहरण देते हैं, लेकिन वे अस्पष्ट हो सकते हैं या विषय से स्पष्ट रूप से जुड़े नहीं हो सकते।</li><li>प्रश्नों के उत्तर अस्पष्ट या अधूरे हो सकते हैं, जिससे प्रतिभागियों में भ्रम हो सकता है।</li><li>प्रशिक्षु प्रश्न की समझ को प्रतिबिंबित नहीं कर पाता या प्रश्नकर्ता को शामिल नहीं कर पाता।</li><li>कुल मिलाकर प्रस्तुति प्रतिभागियों को पूरी तरह शामिल नहीं कर पाती और मुख्य अवधारणाओं को स्पष्ट करने के लिए अनुवर्ती (follow up) कार्रवाई की आवश्यकता हो सकती है।</li></ul></td></tr>
+<tr><td class="p-2 border border-blue-200 text-center font-bold">1</td><td class="p-2 border border-blue-200"><ul class="list-disc pl-4 space-y-1"><li>प्रशिक्षु को अवधारणाओं को स्पष्ट रूप से समझाने में कठिनाई होती है।</li><li>उनकी व्याख्याएँ अत्यधिक जटिल या बहुत अस्पष्ट होती हैं, जिससे प्रतिभागियों के लिए विषय समझना मुश्किल होता है।</li><li>वे शायद ही कभी उदाहरणों का उपयोग करते हैं, या उदाहरण अप्रासंगिक होते हैं, जिससे सीखना अकादमिक लगता है या वास्तविक दुनिया के अनुप्रयोग से अलग हो जाता है।</li><li>प्रश्नों के उत्तर अक्सर गलत, अस्पष्ट या पर्याप्त विवरण के अभाव में दिए जाते हैं, जिससे भ्रम होता है।</li><li>प्रशिक्षु प्रश्न की समझ को प्रतिबिंबित नहीं करता या प्रश्नकर्ता से संवाद नहीं करता।</li><li>प्रस्तुति में संवाद की कमी होती है और प्रतिभागी विषय की सीमित समझ के साथ लौट सकते हैं।</li></ul></td></tr>
+</tbody></table></div>
+</div></div></div><div class="hc-question-grid hc-grid-20-80"><div class="hc-question-left"><div class="hc-subheading">5a. Curve Point</div><div>
+<label class="block font-bold text-gray-800 mb-1.5">
                         Select Curve Point for "Concept Clarity" (Presentation)
                     </label>
-                    <div class="flex flex-wrap gap-2">
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_concept" value="5" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 5</span>
-                        </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_concept" value="4" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 4</span>
-                        </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_concept" value="3" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 3</span>
-                        </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_concept" value="2" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 2</span>
-                        </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_concept" value="1" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 1</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div>
-                    <label for="ofnr-concept" class="block font-bold text-gray-800 mb-1">
+<div class="flex flex-wrap gap-2">
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_concept" type="radio" value="5"/>
+<span class="font-semibold">Curve Point 5</span>
+</label>
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_concept" type="radio" value="4"/>
+<span class="font-semibold">Curve Point 4</span>
+</label>
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_concept" type="radio" value="3"/>
+<span class="font-semibold">Curve Point 3</span>
+</label>
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_concept" type="radio" value="2"/>
+<span class="font-semibold">Curve Point 2</span>
+</label>
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_concept" type="radio" value="1"/>
+<span class="font-semibold">Curve Point 1</span>
+</label>
+</div>
+</div></div><div class="hc-question-right"><div class="hc-subheading">5b. Detailed Feedback in OFNR</div><div>
+<label class="block font-bold text-gray-800 mb-1" for="ofnr-concept">
                         Detail Feedback in OFNR on <strong>"Concept Clarity"</strong> (Presentation)
                     </label>
-                    <textarea id="ofnr-concept" rows="3" placeholder="Share your detailed feedback in OFNR..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
-            </div>
-
-            <!-- 6. Walking the Talk (Presentation) -->
-            <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
-                <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
+<textarea class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" id="ofnr-concept" placeholder="Share your detailed feedback in OFNR..." rows="3"></textarea>
+</div></div></div></div>
+<!-- 6. Walking the Talk (Presentation) -->
+<div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
+<h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
                     6. "Walking the Talk" (Presentation)
                 </h2>
 
-                <div class="text-[11px] text-gray-700 space-y-1.5 bg-amber-50/60 p-2.5 rounded border border-amber-100 leading-relaxed">
-                    <p><strong>Quality of presence of presenter:</strong> Greeting, smiling, establishing warm/approachable presence through facial expressions.</p>
-                    <p><strong>Connection of the presenter</strong> with Self and the participants. To what extent is the presenter listening and speaking in accord with LPoC, HC consciousness, principles and practices.</p>
-                    <p><strong>Note:</strong> A strong connection with self means being aligned with inner values and principles and bringing your true, authentic self to interactions—including acknowledging vulnerability with composure (e.g., <em>"I am not sure of the answer right now, will get back"</em>).</p>
-                    <p class="text-gray-600 italic">Example of gap: Interrupting, usage of "should" / "must", alienating language, not empathizing, providing quick-fix solutions.</p>
-                </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-[11px] border-collapse border border-amber-300">
-                        <thead>
-                            <tr class="bg-amber-100 text-gray-900">
-                                <th class="p-2 border border-amber-300 text-center w-16">Curve Point</th>
-                                <th class="p-2 border border-amber-300 text-left">Description (Walking the talk)</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-amber-50/40">
-                            <tr>
-                                <td class="p-2 border border-amber-300 text-center font-bold text-sm">5</td>
-                                <td class="p-2 border border-amber-300">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>I consistently demonstrate an <strong>outstanding quality of presence</strong> (e.g., connecting the dots on what has been shared in chat or plenary for conceptual clarity, smiling, not reading directly from notes).</li>
-                                        <li>I greet others <strong>warmly, smile often, and maintain a highly approachable and open demeanor</strong> throughout interactions.</li>
-                                        <li>I make a <strong>strong connection</strong> with both myself and the participants.</li>
-                                        <li>I <strong>listen deeply and engage fully</strong>, embodying the principles of LPoC, HC, and relevant practices.</li>
-                                        <li>My speaking and actions reflect a <strong>high level of consciousness</strong> and alignment with my stated values (e.g., responding in a composed manner using LPoC in triggering situations, connecting rather than correcting, inviting participants to contemplate).</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="p-2 border border-amber-300 text-center font-bold text-sm">4</td>
-                                <td class="p-2 border border-amber-300">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>I maintain a <strong>warm and approachable presence</strong>, offering consistent greetings and displaying openness through non-verbal communication (facial expressions) or encouraging words.</li>
-                                        <li>I <strong>engage in active listening</strong>, and while there may be <strong>occasional lapses</strong>, my presence generally aligns with the principles of LPoC and HC.</li>
-                                        <li>My words and actions are <strong>mostly in accord</strong> with the stated principles, and I make a good connection with both myself and the participants, even if some opportunities for deeper connection are occasionally missed.</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="p-2 border border-amber-300 text-center font-bold text-sm">3</td>
-                                <td class="p-2 border border-amber-300">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>I demonstrate an adequate presence but may have <strong>moments of disengagement or inconsistency in warmth</strong> (e.g., sometimes greeting or smiling less).</li>
-                                        <li>I listen and respond to others, but my <strong>connection to participants or myself</strong> may feel more surface-level.</li>
-                                        <li>My adherence to the principles of LPoC, HC, and other practices is <strong>apparent but not always consistent</strong>.</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="p-2 border border-amber-300 text-center font-bold text-sm">2</td>
-                                <td class="p-2 border border-amber-300">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>I occasionally speak in a way that <strong>contradicts the principles of LPoC, HC</strong>, or other related practices.</li>
-                                        <li>While there are moments of connection, these are not frequent, and my <strong>presence may feel disconnected or misaligned</strong> with my values at times.</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="p-2 border border-amber-300 text-center font-bold text-sm">1</td>
-                                <td class="p-2 border border-amber-300">
-                                    <ul class="list-disc pl-4 space-y-0.5">
-                                        <li>It is <strong>challenging to connect</strong> with the participants.</li>
-                                        <li>I <strong>struggle with active listening</strong> and often speak in ways that <strong>contradict</strong> the principles of LPoC and HC.</li>
-                                        <li>My <strong>connection to self and participants is limited</strong>, and there is a noticeable <strong>lack of alignment</strong> between my words, actions, and values.</li>
-                                    </ul>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
 
-                <div>
-                    <label class="block font-bold text-gray-800 mb-1.5">
+<div class="hc-guideline-language" data-guideline-group="walking-talk"><div class="hc-guideline-controls"><button aria-expanded="false" class="hc-guideline-toggle" data-guideline-toggle="eng" type="button">View Guidelines in Eng</button><button aria-expanded="false" class="hc-guideline-toggle" data-guideline-toggle="hin" type="button">View Guidelines in Hindi</button></div><div class="hc-guideline-panel hc-guideline-content" data-guideline-panel="eng" hidden="True"><div class="text-[11px] text-gray-700 space-y-1.5 bg-amber-50/60 p-2.5 rounded border border-amber-100 leading-relaxed">
+<p><strong>Quality of presence of presenter:</strong> Greeting, smiling, establishing warm/approachable presence through facial expressions.</p>
+<p><strong>Connection of the presenter</strong> with Self and the participants. To what extent is the presenter listening and speaking in accord with LPoC, HC consciousness, principles and practices.</p>
+<p><strong>Note:</strong> A strong connection with self means being aligned with inner values and principles and bringing your true, authentic self to interactions—including acknowledging vulnerability with composure (e.g., <em>"I am not sure of the answer right now, will get back"</em>).</p>
+<p class="text-gray-600 italic">Example of gap: Interrupting, usage of "should" / "must", alienating language, not empathizing, providing quick-fix solutions.</p>
+</div><div class="overflow-x-auto">
+<table class="w-full text-[11px] border-collapse border border-amber-300">
+<thead>
+<tr class="bg-amber-100 text-gray-900">
+<th class="p-2 border border-amber-300 text-center w-16">Curve Point</th>
+<th class="p-2 border border-amber-300 text-left">Description (Walking the talk)</th>
+</tr>
+</thead>
+<tbody class="bg-amber-50/40">
+<tr>
+<td class="p-2 border border-amber-300 text-center font-bold text-sm">5</td>
+<td class="p-2 border border-amber-300">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>I consistently demonstrate an <strong>outstanding quality of presence</strong> (e.g., connecting the dots on what has been shared in chat or plenary for conceptual clarity, smiling, not reading directly from notes).</li>
+<li>I greet others <strong>warmly, smile often, and maintain a highly approachable and open demeanor</strong> throughout interactions.</li>
+<li>I make a <strong>strong connection</strong> with both myself and the participants.</li>
+<li>I <strong>listen deeply and engage fully</strong>, embodying the principles of LPoC, HC, and relevant practices.</li>
+<li>My speaking and actions reflect a <strong>high level of consciousness</strong> and alignment with my stated values (e.g., responding in a composed manner using LPoC in triggering situations, connecting rather than correcting, inviting participants to contemplate).</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="p-2 border border-amber-300 text-center font-bold text-sm">4</td>
+<td class="p-2 border border-amber-300">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>I maintain a <strong>warm and approachable presence</strong>, offering consistent greetings and displaying openness through non-verbal communication (facial expressions) or encouraging words.</li>
+<li>I <strong>engage in active listening</strong>, and while there may be <strong>occasional lapses</strong>, my presence generally aligns with the principles of LPoC and HC.</li>
+<li>My words and actions are <strong>mostly in accord</strong> with the stated principles, and I make a good connection with both myself and the participants, even if some opportunities for deeper connection are occasionally missed.</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="p-2 border border-amber-300 text-center font-bold text-sm">3</td>
+<td class="p-2 border border-amber-300">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>I demonstrate an adequate presence but may have <strong>moments of disengagement or inconsistency in warmth</strong> (e.g., sometimes greeting or smiling less).</li>
+<li>I listen and respond to others, but my <strong>connection to participants or myself</strong> may feel more surface-level.</li>
+<li>My adherence to the principles of LPoC, HC, and other practices is <strong>apparent but not always consistent</strong>.</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="p-2 border border-amber-300 text-center font-bold text-sm">2</td>
+<td class="p-2 border border-amber-300">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>I occasionally speak in a way that <strong>contradicts the principles of LPoC, HC</strong>, or other related practices.</li>
+<li>While there are moments of connection, these are not frequent, and my <strong>presence may feel disconnected or misaligned</strong> with my values at times.</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="p-2 border border-amber-300 text-center font-bold text-sm">1</td>
+<td class="p-2 border border-amber-300">
+<ul class="list-disc pl-4 space-y-0.5">
+<li>It is <strong>challenging to connect</strong> with the participants.</li>
+<li>I <strong>struggle with active listening</strong> and often speak in ways that <strong>contradict</strong> the principles of LPoC and HC.</li>
+<li>My <strong>connection to self and participants is limited</strong>, and there is a noticeable <strong>lack of alignment</strong> between my words, actions, and values.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</div></div><div class="hc-guideline-panel hc-guideline-content" data-guideline-panel="hin" hidden="True">
+<div class="hc-hindi-guideline" lang="hi">
+<p><strong>अपनी बात पर अमल करना - Walking the Talk</strong></p>
+<ul class="list-disc pl-5 space-y-1">
+<li>प्रस्तुतकर्ता की उपस्थिति का गुण - अभिवादन, मुस्कुराहट और चेहरे के भावों के माध्यम से गर्मजोशी/सुलभ उपस्थिति स्थापित करना।</li>
+<li>प्रस्तुतकर्ता का स्वयं और प्रतिभागियों के साथ जुड़ाव।</li>
+<li>प्रस्तुतकर्ता किस हद तक LPoC, HC चेतना, सिद्धांतों और प्रथाओं के अनुरूप सुन और बोल रहा है।</li>
+</ul>
+<p><strong>नोट:</strong> "वाक द टॉक" या "उपस्थिति की गुणवत्ता" के संदर्भ में, स्वयं के साथ एक मजबूत संबंध का अर्थ है कि व्यक्ति अपने आंतरिक मूल्यों और सिद्धांतों के साथ संरेखित है और बातचीत में अपना सच्चा, प्रामाणिक स्वरूप लाता है। इसमें अपनी कमजोरी स्वीकार करना भी शामिल हो सकता है - संयम के साथ ("मुझे अभी उत्तर के बारे में निश्चित नहीं है, बाद में बताऊँगा")।</p>
+<p><strong>उदाहरण:</strong> बीच में टोकना, "चाहिए" और "ज़रूर" जैसे शब्दों का प्रयोग, अलगावकारी भाषा का प्रयोग, सहानुभूति न दिखाना और त्वरित समाधान प्रदान करना।</p>
+<div class="overflow-x-auto"><table class="w-full text-[11px] border-collapse border border-amber-300"><thead><tr class="bg-amber-100"><th class="p-2 border border-amber-300 w-20">वक्र बिंदु</th><th class="p-2 border border-amber-300 text-left">वर्णन - Walking the Talk (अपनी बात पर अमल करना)</th></tr></thead><tbody>
+<tr><td class="p-2 border border-amber-300 text-center font-bold">5</td><td class="p-2 border border-amber-300"><ul class="list-disc pl-4 space-y-1"><li>प्रशिक्षु लगातार उत्कृष्ट उपस्थिति का प्रदर्शन करता है। उदाहरण - वैचारिक स्पष्टता के लिए चैट या प्लेनरी में साझा की गई बातों को आपस में जोड़ना, मुस्कुराना, नोट्स न देखना या सीधे वहीं से न पढ़ना और सभी को शामिल करना।</li><li>वे दूसरों का गर्मजोशी से अभिवादन करते हैं, अक्सर मुस्कुराते हैं और बातचीत के दौरान मिलनसार तथा खुला व्यवहार बनाए रखते हैं।</li><li>वे स्वयं और अपने प्रतिभागियों, दोनों के साथ एक मजबूत संबंध बनाते हैं।</li><li>वे गहराई से सुनते हैं और पूरी तरह जुड़ते हैं; LPoC, HC और प्रासंगिक प्रथाओं के सिद्धांतों को अपनाते हैं।</li><li>उनकी बातचीत और कार्य उच्च स्तर की जागरूकता तथा बताए गए मूल्यों के साथ संरेखण दर्शाते हैं।</li></ul></td></tr>
+<tr><td class="p-2 border border-amber-300 text-center font-bold">4</td><td class="p-2 border border-amber-300"><ul class="list-disc pl-4 space-y-1"><li>प्रशिक्षु एक गर्मजोशीपूर्ण और मिलनसार उपस्थिति बनाए रखता है, लगातार अभिवादन करता है और चेहरे के भावों या उत्साहवर्धक शब्दों से खुलापन प्रदर्शित करता है।</li><li>वे सक्रिय रूप से सुनने में संलग्न होते हैं और उनकी उपस्थिति आम तौर पर LPoC और HC के सिद्धांतों के अनुरूप होती है।</li><li>उनके शब्द और कार्य अधिकांशतः बताए गए सिद्धांतों के अनुरूप होते हैं और वे स्वयं तथा प्रतिभागियों दोनों के साथ अच्छा संबंध बनाते हैं, भले ही कभी-कभी गहरे संबंध के अवसर छूट जाएँ।</li></ul></td></tr>
+<tr><td class="p-2 border border-amber-300 text-center font-bold">3</td><td class="p-2 border border-amber-300"><ul class="list-disc pl-4 space-y-1"><li>प्रशिक्षु पर्याप्त उपस्थिति प्रदर्शित करता है, लेकिन कुछ क्षणों में अलग-थलग पड़ सकता है या गर्मजोशी में बदलाव आ सकता है।</li><li>वे दूसरों की बात सुनते और प्रतिक्रिया देते हैं, लेकिन प्रतिभागियों या स्वयं से उनका जुड़ाव सतही लग सकता है।</li><li>LPoC, HC और अन्य प्रथाओं के सिद्धांतों का पालन स्पष्ट है, लेकिन हमेशा सुसंगत नहीं होता।</li></ul></td></tr>
+<tr><td class="p-2 border border-amber-300 text-center font-bold">2</td><td class="p-2 border border-amber-300"><ul class="list-disc pl-4 space-y-1"><li>वे कभी-कभी ऐसे तरीके से बोलते हैं जो LPoC, HC या अन्य संबंधित प्रथाओं के सिद्धांतों के विपरीत होता है।</li><li>जुड़ाव के कुछ क्षण होते हैं, लेकिन वे अक्सर नहीं होते और कभी-कभी उनकी उपस्थिति उनके मूल्यों से असंबद्ध या असंगत लग सकती है।</li></ul></td></tr>
+<tr><td class="p-2 border border-amber-300 text-center font-bold">1</td><td class="p-2 border border-amber-300"><ul class="list-disc pl-4 space-y-1"><li>प्रतिभागियों से जुड़ना चुनौतीपूर्ण होता है।</li><li>वे सक्रिय रूप से सुनने में कठिनाई महसूस करते हैं और अक्सर LPoC तथा HC के सिद्धांतों के विपरीत तरीके से बोलते हैं।</li><li>स्वयं और प्रतिभागियों से उनका जुड़ाव सीमित होता है और उनके शब्दों, कार्यों तथा मूल्यों के बीच संरेखण का स्पष्ट अभाव होता है।</li></ul></td></tr>
+</tbody></table></div>
+</div></div></div><div class="hc-subheading">6a. Curve Point</div><div>
+<label class="block font-bold text-gray-800 mb-1.5">
                         Select Curve Point for "Walking the Talk" (Presentation)
                     </label>
-                    <div class="flex flex-wrap gap-2">
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_walking_talk" value="5" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 5</span>
-                        </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_walking_talk" value="4" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 4</span>
-                        </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_walking_talk" value="3" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 3</span>
-                        </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_walking_talk" value="2" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 2</span>
-                        </label>
-                        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
-                            <input type="radio" name="cp_walking_talk" value="1" class="h-4 w-4 text-indigo-600">
-                            <span class="font-semibold">Curve Point 1</span>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 7. Time Management (Presentation) | Google Forms-style Yes/No matrix -->
-            <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
-                <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
+<div class="flex flex-wrap gap-2">
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_walking_talk" type="radio" value="5"/>
+<span class="font-semibold">Curve Point 5</span>
+</label>
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_walking_talk" type="radio" value="4"/>
+<span class="font-semibold">Curve Point 4</span>
+</label>
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_walking_talk" type="radio" value="3"/>
+<span class="font-semibold">Curve Point 3</span>
+</label>
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_walking_talk" type="radio" value="2"/>
+<span class="font-semibold">Curve Point 2</span>
+</label>
+<label class="flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md cursor-pointer hover:bg-indigo-50">
+<input class="h-4 w-4 text-indigo-600" name="cp_walking_talk" type="radio" value="1"/>
+<span class="font-semibold">Curve Point 1</span>
+</label>
+</div>
+</div></div>
+<!-- 7. Time Management (Presentation) | Google Forms-style Yes/No matrix -->
+<div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
+<h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
                     7. "Time Management" (Presentation)
                 </h2>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-xs border-collapse">
-                        <thead>
-                            <tr class="bg-gray-100 text-gray-700">
-                                <th class="text-left p-2 border border-gray-200">Checkpoints</th>
-                                <th class="text-center p-2 border border-gray-200 w-16">Yes</th>
-                                <th class="text-center p-2 border border-gray-200 w-16">No</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="p-2 border border-gray-200">Did I keep a check on time and adjust if necessary, ensuring the core learning focus for the session is preserved?</td>
-                                <td class="p-2 border border-gray-200 text-center"><input type="radio" name="tm_check_focus" value="Yes" class="h-4 w-4 text-indigo-600"></td>
-                                <td class="p-2 border border-gray-200 text-center"><input type="radio" name="tm_check_focus" value="No" class="h-4 w-4 text-indigo-600"></td>
-                            </tr>
-                            <tr class="bg-gray-50/50">
-                                <td class="p-2 border border-gray-200">Did I request agreement for any adjustments as needed?</td>
-                                <td class="p-2 border border-gray-200 text-center"><input type="radio" name="tm_check_agreement" value="Yes" class="h-4 w-4 text-indigo-600"></td>
-                                <td class="p-2 border border-gray-200 text-center"><input type="radio" name="tm_check_agreement" value="No" class="h-4 w-4 text-indigo-600"></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
 
-                <div>
-                    <label for="ofnr-time-management" class="block font-bold text-gray-800 mb-1">
+<div class="hc-question-grid hc-grid-30-70"><div class="hc-question-left"><div class="hc-subheading">7a. Assessment</div><div class="overflow-x-auto">
+<table class="w-full text-xs border-collapse">
+<thead>
+<tr class="bg-gray-100 text-gray-700">
+<th class="text-left p-2 border border-gray-200">Checkpoints</th>
+<th class="text-center p-2 border border-gray-200 w-16">Yes</th>
+<th class="text-center p-2 border border-gray-200 w-16">No</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="p-2 border border-gray-200">Did I keep a check on time and adjust if necessary, ensuring the core learning focus for the session is preserved?</td>
+<td class="p-2 border border-gray-200 text-center"><input class="h-4 w-4 text-indigo-600" name="tm_check_focus" type="radio" value="Yes"/></td>
+<td class="p-2 border border-gray-200 text-center"><input class="h-4 w-4 text-indigo-600" name="tm_check_focus" type="radio" value="No"/></td>
+</tr>
+<tr class="bg-gray-50/50">
+<td class="p-2 border border-gray-200">Did I request agreement for any adjustments as needed?</td>
+<td class="p-2 border border-gray-200 text-center"><input class="h-4 w-4 text-indigo-600" name="tm_check_agreement" type="radio" value="Yes"/></td>
+<td class="p-2 border border-gray-200 text-center"><input class="h-4 w-4 text-indigo-600" name="tm_check_agreement" type="radio" value="No"/></td>
+</tr>
+</tbody>
+</table>
+</div></div><div class="hc-question-right"><div class="hc-subheading">7b. Detailed Feedback in OFNR</div><div>
+<label class="block font-bold text-gray-800 mb-1" for="ofnr-time-management">
                         Detail Feedback in OFNR on <strong>"Time Management"</strong> (Presentation)
                     </label>
-                    <textarea id="ofnr-time-management" rows="3" placeholder="Share your detailed feedback in OFNR on Time Management..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
-            </div>
-
-            <!-- Submit Button + Back to Main Screen -->
-            <div class="pt-2 space-y-2">
-                <button type="button" id="btn-submit-form" onclick="handleFormSubmit()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-lg shadow transition text-sm">
+<textarea class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" id="ofnr-time-management" placeholder="Share your detailed feedback in OFNR on Time Management..." rows="3"></textarea>
+</div></div></div></div>
+<!-- Submit Button + Back to Main Screen -->
+<div class="pt-2 space-y-2">
+<button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-lg shadow transition text-sm" id="btn-submit-form" onclick="handleFormSubmit()" type="button">
                     Submit Self-Evaluation Feedback
                 </button>
-                <button type="button" onclick="goBackToMainScreen()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg transition text-xs">
+<button class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg transition text-xs" onclick="goBackToMainScreen()" type="button">
                     Back to Main Screen
                 </button>
-            </div>
-        </div>
-
-        <!-- =========================================================
+</div>
+</div>
+<!-- =========================================================
              TAB 2: SUBMITTED EVALUATIONS LIST (ROLE-BASED PERMISSIONS)
              ========================================================= -->
-        <div id="panel-records" class="bg-white rounded-lg shadow-md border border-gray-200 p-4 sm:p-5 space-y-4 hidden">
-            <div class="flex flex-col gap-2 border-b border-gray-200 pb-3">
-                <div>
-                    <h2 class="text-sm sm:text-base font-bold text-gray-800" id="records-panel-title">Your Submitted Evaluations</h2>
-                    <p class="text-[11px] text-gray-500" id="records-panel-subtitle">
+<div class="bg-white rounded-lg shadow-md border border-gray-200 p-4 sm:p-5 space-y-4 hidden" id="panel-records">
+<div class="flex flex-col gap-2 border-b border-gray-200 pb-3">
+<div>
+<h2 class="text-sm sm:text-base font-bold text-gray-800" id="records-panel-title">Your Submitted Evaluations</h2>
+<p class="text-[11px] text-gray-500" id="records-panel-subtitle">
                         Submissions remain editable for 1 day (24 hours) unless you click "Lock &amp; Submit for Mentors to Review".
                     </p>
-                </div>
-
-                <!-- Mentor Filter by Mentee -->
-                <div id="mentor-filter-wrap" class="hidden">
-                    <select id="mentor-mentee-filter" onchange="renderSubmissionsList()" class="p-1.5 border border-gray-300 rounded-md text-xs bg-white w-full">
-                        <option value="ALL">All Mentees</option>
-                    </select>
-                </div>
-            </div>
-
-            <div id="submissions-list-container" class="space-y-3">
-                <div class="text-center text-gray-400 py-6">Loading submitted evaluations...</div>
-            </div>
-
-            <div class="pt-2">
-                <button type="button" onclick="goBackToMainScreen()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg transition text-xs">
+</div>
+<!-- Mentor Filter by Mentee -->
+<div class="hidden" id="mentor-filter-wrap">
+<select class="p-1.5 border border-gray-300 rounded-md text-xs bg-white w-full" id="mentor-mentee-filter" onchange="renderSubmissionsList()">
+<option value="ALL">All Mentees</option>
+</select>
+</div>
+</div>
+<div class="space-y-3" id="submissions-list-container">
+<div class="text-center text-gray-400 py-6">Loading submitted evaluations...</div>
+</div>
+<div class="pt-2">
+<button class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg transition text-xs" onclick="goBackToMainScreen()" type="button">
                     Back to Main Screen
                 </button>
-            </div>
-        </div>
-    </main>
-
-    <!-- =========================================================
+</div>
+</div>
+</main>
+<!-- =========================================================
          VIEW / PRINT MODAL + DEDICATED PRINT CONTAINER
          ========================================================= -->
-    <div id="view-record-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3 no-print">
-        <div class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden">
-            <div class="bg-indigo-900 text-white px-4 py-3 flex items-center justify-between">
-                <h3 class="font-bold text-sm">Mentee Self-Evaluation Details</h3>
-                <button onclick="closeViewModal()" class="text-indigo-200 hover:text-white font-bold text-base">&times;</button>
-            </div>
-            <div id="view-modal-body" class="p-4 overflow-y-auto space-y-3 text-xs flex-grow">
-                <!-- Populated dynamically -->
-            </div>
-            <div id="view-modal-footer" class="bg-gray-100 px-4 py-2.5 border-t flex flex-wrap justify-end gap-2">
-                <!-- Populated dynamically based on role & locked state -->
-            </div>
-        </div>
-    </div>
-
-    <!-- Hidden Print-Only Layout (Populated when Print is clicked) -->
-    <div id="print-area" class="hidden p-6"></div>
-
-    <!-- =========================================================
+<div class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3 no-print" id="view-record-modal">
+<div class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden">
+<div class="bg-indigo-900 text-white px-4 py-3 flex items-center justify-between">
+<h3 class="font-bold text-sm">Mentee Self-Evaluation Details</h3>
+<button class="text-indigo-200 hover:text-white font-bold text-base" onclick="closeViewModal()">×</button>
+</div>
+<div class="p-4 overflow-y-auto space-y-3 text-xs flex-grow" id="view-modal-body">
+<!-- Populated dynamically -->
+</div>
+<div class="bg-gray-100 px-4 py-2.5 border-t flex flex-wrap justify-end gap-2" id="view-modal-footer">
+<!-- Populated dynamically based on role & locked state -->
+</div>
+</div>
+</div>
+<!-- Hidden Print-Only Layout (Populated when Print is clicked) -->
+<div class="hidden p-6" id="print-area"></div>
+<!-- =========================================================
          CUSTOM ALERT & CONFIRMATION MODALS
          ========================================================= -->
-    <div id="custom-alert-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-3 no-print">
-        <div class="bg-white rounded-lg shadow-xl max-w-sm w-full p-5 text-center space-y-4">
-            <div id="custom-alert-title" class="font-bold text-sm text-indigo-900 hidden"></div>
-            <div id="custom-alert-message" class="text-gray-800 text-xs leading-relaxed whitespace-pre-line"></div>
-            <button onclick="closeCustomAlert()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 px-5 rounded-md shadow">
+<div class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-3 no-print" id="custom-alert-modal">
+<div class="bg-white rounded-lg shadow-xl max-w-sm w-full p-5 text-center space-y-4">
+<div class="font-bold text-sm text-indigo-900 hidden" id="custom-alert-title"></div>
+<div class="text-gray-800 text-xs leading-relaxed whitespace-pre-line" id="custom-alert-message"></div>
+<button class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 px-5 rounded-md shadow" onclick="closeCustomAlert()">
                 OK
             </button>
-        </div>
-    </div>
-
-    <div id="confirm-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-3 no-print">
-        <div class="bg-white rounded-lg shadow-xl max-w-sm w-full p-5 text-center space-y-4">
-            <div class="text-amber-600 font-bold text-sm" id="confirm-modal-title">Are you sure?</div>
-            <div class="text-gray-700 text-xs leading-relaxed whitespace-pre-line" id="confirm-modal-message"></div>
-            <div class="flex justify-center gap-3 pt-1">
-                <button id="confirm-btn-no" onclick="closeConfirmModal()" class="px-4 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold rounded-md text-xs">
+</div>
+</div>
+<div class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-3 no-print" id="confirm-modal">
+<div class="bg-white rounded-lg shadow-xl max-w-sm w-full p-5 text-center space-y-4">
+<div class="text-amber-600 font-bold text-sm" id="confirm-modal-title">Are you sure?</div>
+<div class="text-gray-700 text-xs leading-relaxed whitespace-pre-line" id="confirm-modal-message"></div>
+<div class="flex justify-center gap-3 pt-1">
+<button class="px-4 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold rounded-md text-xs" id="confirm-btn-no" onclick="closeConfirmModal()">
                     No
                 </button>
-                <button id="confirm-btn-yes" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-md text-xs">
+<button class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-md text-xs" id="confirm-btn-yes">
                     Yes, Proceed
                 </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="text-center py-2 text-[11px] text-gray-500 no-print">
+</div>
+</div>
+</div>
+<!-- Footer -->
+<footer class="text-center py-2 text-[11px] text-gray-500 no-print">
         Heartful Communication • Mentee Self-Evaluation Portal | HC Portal V4.3 • 26-Nov-2026
     </footer>
-
-    <script>
+<script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwZwp6CgVUqLM9LUWob9FvgiioA3S5sACYHlkOD7RiopRucNaHzP8IsAcKMEARKbunH3A/exec";
         const ONE_DAY_MS = 24 * 60 * 60 * 1000;
         const SESSION_STORAGE_KEY = "hc_portal_active_session";
@@ -812,15 +1031,37 @@ th,td{overflow-wrap:anywhere}
             const pCentre = currentUser.ps_centre || "N/A";
             const pState = currentUser.ps_state || "N/A";
             const pCountry = currentUser.ps_country || "N/A";
-
+            infoEl.className = "flex-1 min-w-0 text-[11px] leading-snug overflow-hidden";
             infoEl.innerHTML = `
-                <div><strong>Name:</strong> ${pName}</div>
-                <div><strong>Unique ID Number:</strong> ${pId}</div>
-                <div><strong>Mobile Number:</strong> ${pMob}</div>
-                <div><strong>Email Address:</strong> ${pEmail}</div>
-                <div><strong>Centre:</strong> ${pCentre}</div>
-                <div><strong>State / Province:</strong> ${pState}</div>
-                <div><strong>Country:</strong> ${pCountry}</div>
+                <div class="hc-profile-mobile space-y-1">
+                    <div><strong>Name:</strong> ${pName}</div>
+                    <div><strong>Unique ID Number:</strong> ${pId}</div>
+                    <div><strong>Mobile Number:</strong> ${pMob}</div>
+                    <div><strong>Email Address:</strong> ${pEmail}</div>
+                    <div><strong>Centre:</strong> ${pCentre}</div>
+                    <div><strong>State / Province:</strong> ${pState}</div>
+                    <div><strong>Country:</strong> ${pCountry}</div>
+                </div>
+                <div class="hc-profile-desktop">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-3 gap-y-1">
+                        <div class="font-bold text-[10px] whitespace-nowrap">Name</div>
+                        <div class="font-bold text-[10px] whitespace-nowrap">Unique ID Number</div>
+                        <div class="font-bold text-[10px] whitespace-nowrap">Mobile Number</div>
+                        <div class="font-bold text-[10px] whitespace-nowrap">Email Address</div>
+                        <div class="font-bold text-[10px] whitespace-nowrap">Centre</div>
+                        <div class="font-bold text-[10px] whitespace-nowrap">State / Province</div>
+                        <div class="font-bold text-[10px] whitespace-nowrap">Country</div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-3 gap-y-1 mt-0.5">
+                        <div class="min-w-0 break-words">${pName}</div>
+                        <div class="min-w-0 break-words">${pId}</div>
+                        <div class="min-w-0 break-words">${pMob}</div>
+                        <div class="min-w-0 break-words">${pEmail}</div>
+                        <div class="min-w-0 break-words">${pCentre}</div>
+                        <div class="min-w-0 break-words">${pState}</div>
+                        <div class="min-w-0 break-words">${pCountry}</div>
+                    </div>
+                </div>
             `;
             syncFixedHeaderOffset();
         }
@@ -2110,15 +2351,22 @@ ${buildRecordReportHtml(rec)}
             syncFixedHeaderOffset();
         });
     </script>
+
+<script id="hc-bilingual-guideline-toggle">
+(function () {
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-guideline-toggle]");
+        if (!button) return;
+        const group = button.closest("[data-guideline-group]");
+        if (!group) return;
+        const language = button.getAttribute("data-guideline-toggle");
+        const panel = group.querySelector('[data-guideline-panel="' + language + '"]');
+        if (!panel) return;
+        const wasOpen = !panel.hidden;
+        group.querySelectorAll("[data-guideline-panel]").forEach(function (item) { item.hidden = true; });
+        group.querySelectorAll("[data-guideline-toggle]").forEach(function (item) { item.setAttribute("aria-expanded", "false"); });
+        if (!wasOpen) { panel.hidden = false; button.setAttribute("aria-expanded", "true"); }
+    });
+})();
+</script>
 </body>
-</html>
-<style id="hc-form-width-image-final">
-/* Final shared form layout: aligned with the tested Weekly Report width */
-#fixed-top-shell .fixed-inner { width: min(660px, calc(100% - 24px)) !important; max-width: 660px !important; margin-left: auto !important; margin-right: auto !important; }
-#fixed-top-shell { height: auto !important; min-height: 0 !important; }
-#fixed-banner-wrap, #fixed-app-logo, #app-logo { display: none !important; }
-main#main-content, #main-content { width: min(660px, calc(100% - 24px)) !important; max-width: 660px !important; margin-left: auto !important; margin-right: auto !important; }
-@media (max-width: 600px) {
- #fixed-top-shell .fixed-inner, main#main-content, #main-content { width: calc(100% - 24px) !important; max-width: none !important; }
-}
-</style>
