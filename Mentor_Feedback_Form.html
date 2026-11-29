@@ -198,6 +198,61 @@ th,td{overflow-wrap:anywhere}
 }
 </style>
 
+
+<style id="hc-form-width-image-final">
+/* Desktop with a mouse/trackpad: expand into the available browser width. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  #fixed-top-shell .fixed-inner {
+    width: 94% !important;
+    max-width: 1600px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  main#main-content, #main-content {
+    width: 94% !important;
+    max-width: 1600px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+#fixed-top-shell { height: auto !important; min-height: 0 !important; }
+#fixed-banner-wrap, #fixed-app-logo, #app-logo { display: none !important; }
+
+/* Android/iOS touch devices: retain the compact mobile layout even on tablets
+   or when the device is rotated to landscape. */
+@media (hover: none) and (pointer: coarse) {
+  #fixed-top-shell .fixed-inner,
+  main#main-content, #main-content {
+    width: calc(100% - 24px) !important;
+    max-width: none !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+  #fixed-top-shell .fixed-inner { padding: 7px 10px !important; }
+  main#main-content, #main-content {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+@media (max-width: 767px) {
+  #fixed-top-shell .fixed-inner,
+  main#main-content, #main-content {
+    width: calc(100% - 24px) !important;
+    max-width: none !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+  main#main-content, #main-content {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+</style>
 </head>
 
 <body class="bg-gray-50 min-h-screen flex flex-col justify-between text-xs sm:text-sm text-gray-800">
@@ -2140,13 +2195,3 @@ th,td{overflow-wrap:anywhere}
     </script>
 </body>
 </html>
-<style id="hc-form-width-image-final">
-/* Final shared form layout: aligned with the tested Weekly Report width */
-#fixed-top-shell .fixed-inner { width: min(660px, calc(100% - 24px)) !important; max-width: 660px !important; margin-left: auto !important; margin-right: auto !important; }
-#fixed-top-shell { height: auto !important; min-height: 0 !important; }
-#fixed-banner-wrap, #fixed-app-logo, #app-logo { display: none !important; }
-main#main-content, #main-content { width: min(660px, calc(100% - 24px)) !important; max-width: 660px !important; margin-left: auto !important; margin-right: auto !important; }
-@media (max-width: 600px) {
- #fixed-top-shell .fixed-inner, main#main-content, #main-content { width: calc(100% - 24px) !important; max-width: none !important; }
-}
-</style>
