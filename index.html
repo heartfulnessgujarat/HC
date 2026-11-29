@@ -250,6 +250,33 @@ main#main-content {
 }
 </style>
 
+
+<style id="hc-profile-responsive-visibility-fix">
+/* Use explicit media queries instead of Tailwind responsive display utilities.
+   This prevents the desktop profile content from being hidden by missing
+   dynamically-generated responsive utility classes. */
+.hc-profile-mobile,
+.hc-profile-desktop {
+  display: none !important;
+}
+@media (max-width: 639px) {
+  .hc-profile-mobile {
+    display: block !important;
+  }
+  .hc-profile-desktop {
+    display: none !important;
+  }
+}
+@media (min-width: 640px) {
+  .hc-profile-mobile {
+    display: none !important;
+  }
+  .hc-profile-desktop {
+    display: block !important;
+  }
+}
+</style>
+
 </head>
 
 <body class="bg-gray-50 min-h-screen flex flex-col justify-between text-xs sm:text-sm text-gray-800">
@@ -1552,7 +1579,7 @@ main#main-content {
             headerInfo.className = "flex-1 min-w-0 text-[11px] leading-snug overflow-hidden";
             headerInfo.innerHTML = `
                 <!-- Mobile: restore the original label-and-value-on-one-line arrangement -->
-                <div class="sm:hidden space-y-1">
+                <div class="hc-profile-mobile space-y-1">
                     <div><strong>Name:</strong> ${pName}</div>
                     <div><strong>Unique ID Number:</strong> ${pId}</div>
                     <div><strong>Mobile Number:</strong> ${pMob}</div>
@@ -1563,7 +1590,7 @@ main#main-content {
                 </div>
 
                 <!-- Desktop/tablet: compact two-row layout -->
-                <div class="hidden sm:block">
+                <div class="hc-profile-desktop">
                     <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-3 gap-y-1">
                         <div class="font-bold text-[10px] whitespace-nowrap">Name</div>
                         <div class="font-bold text-[10px] whitespace-nowrap">Unique ID Number</div>
