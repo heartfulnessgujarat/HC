@@ -320,6 +320,31 @@ th,td{overflow-wrap:anywhere}
 }
 </style>
 
+
+<style id="hc-bilingual-guideline-controls">
+.hc-guideline-language { margin: 4px 0 12px; }
+.hc-guideline-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.hc-guideline-toggle {
+    flex: 1 1 170px; min-width: 0; min-height: 38px;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 8px 12px; border: 1px solid #c7d2fe; border-radius: 9px;
+    background: #eef2ff; color: #3730a3; font-size: 12px; font-weight: 700;
+    cursor: pointer;
+}
+.hc-guideline-toggle[aria-expanded="true"] {
+    background: #5146e5; border-color: #5146e5; color: #fff;
+}
+.hc-guideline-panel { margin-top: 10px; min-width: 0; }
+.hc-guideline-panel[hidden] { display: none !important; }
+.hc-hindi-guideline { font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif; line-height: 1.65; color: #172033; }
+.hc-hindi-guideline table { line-height: 1.6; }
+.hc-hindi-guideline li { margin-top: 2px; }
+@media (max-width: 420px) {
+    .hc-guideline-toggle { flex-basis: calc(50% - 4px); padding: 8px 6px; font-size: 11px; }
+    .hc-hindi-guideline table { font-size: 12px; }
+}
+</style>
+
 </head>
 
 <body class="bg-gray-50 min-h-screen flex flex-col justify-between text-xs sm:text-sm text-gray-800">
@@ -546,7 +571,88 @@ th,td{overflow-wrap:anywhere}
             <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
                 <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
                     5. "Concept Clarity" (Presentation)
-                </h2><details class="hc-guidelines"><summary>View Guidelines</summary><div class="hc-guideline-content"><ul class="list-disc pl-5 text-[11px] text-gray-700 space-y-0.5 bg-blue-50/60 p-2.5 rounded border border-blue-100">
+                </h2>
+                <div class="hc-guideline-language" data-guideline-group="concept">
+                    <div class="hc-guideline-controls">
+                        <button type="button" class="hc-guideline-toggle" data-guideline-toggle="eng"
+                                aria-expanded="false">View Guidelines in Eng</button>
+                        <button type="button" class="hc-guideline-toggle" data-guideline-toggle="hin"
+                                aria-expanded="false">View Guidelines in Hindi</button>
+                    </div>
+                    <div class="hc-guideline-panel hc-guideline-content" data-guideline-panel="hin" hidden>
+                        
+<div class="hc-hindi-guideline" lang="hi">
+    <div class="rounded border border-blue-200 bg-blue-50/60 p-3">
+        <h3 class="mb-2 font-bold text-gray-900">अवधारणा (Concept) स्पष्टता</h3>
+        <ul class="list-disc pl-5 space-y-1">
+            <li>अवधारणाओं को साझा करने में स्पष्टता, सरल, संवादात्मक प्रस्तुति, प्रासंगिक उदाहरणों के साथ, अधिमानतः अपने अनुभव से, ताकि यह केवल अकादमिक न रहे।</li>
+            <li>आत्मविश्वास से प्रतिभागियों के प्रश्नों का उत्तर देना और व्यावहारिक उत्तरों के माध्यम से सीखने को रोचक बनाना।</li>
+            <li>यदि वे कोई स्लाइड (PPT दस्तावेज़) बनाते हैं, तो उनके माध्यम से भी उनकी अवधारणा स्पष्टता का पता लगाया जा सकता है।</li>
+        </ul>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse border border-blue-200">
+            <thead><tr class="bg-blue-100 text-gray-900">
+                <th class="p-2 border border-blue-200 text-center w-20">वक्र बिंदु</th>
+                <th class="p-2 border border-blue-200 text-left">विवरण (अवधारणा स्पष्टता)</th>
+            </tr></thead>
+            <tbody class="bg-white">
+                <tr><td class="p-2 border border-blue-200 text-center font-bold">5</td><td class="p-2 border border-blue-200">
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>प्रशिक्षु अवधारणाओं को समझाने में असाधारण स्पष्टता प्रदर्शित करता है।</li>
+                        <li>उनका प्रस्तुतीकरण स्पष्ट, सरल और संवादात्मक है, जिसमें NVC सिद्धांतों को समझने में आसान बनाने पर ध्यान केंद्रित किया गया है।</li>
+                        <li>वे सिद्धांतों को वास्तविक दुनिया की स्थितियों से जोड़ने के लिए लगातार प्रासंगिक, संबंधित उदाहरणों (व्यक्तिगत अनुभवों सहित) का उपयोग करते हैं।</li>
+                        <li>वे प्रतिभागियों के प्रश्नों का आत्मविश्वास और गहनता से उत्तर देते हैं, विचारशील और विस्तृत प्रतिक्रियाएँ प्रदान करते हैं जो समझ को गहरा करती हैं।</li>
+                        <li>वे किसी प्रश्न या योगदान के बारे में अपनी समझ का सार प्रस्तुत करने में आत्मविश्वासी और लचीले होते हैं, और प्रश्नों का उपयोग प्रश्नकर्ता के स्वयं के सीखने में सहायता के लिए कर सकते हैं, या उन्हें दूसरों के लिए खोल सकते हैं।</li>
+                        <li>उनकी स्लाइडें (यदि उपयोग की जाती हैं) अच्छी तरह से डिज़ाइन की गई हैं, दृश्य रूप से आकर्षक हैं, और अवधारणा की स्पष्टता को बढ़ाती हैं।</li>
+                        <li>समग्र प्रस्तुति रुचि को बढ़ावा देती है, और प्रतिभागी विषय की ठोस समझ के साथ जाते हैं।</li>
+                    </ul>
+                </td></tr>
+                <tr><td class="p-2 border border-blue-200 text-center font-bold">4</td><td class="p-2 border border-blue-200">
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>प्रशिक्षु अवधारणाओं को स्पष्टता और सरलता से समझाता है।</li>
+                        <li>वे स्पष्ट व्याख्याएँ देते हैं और उदाहरणों का उपयोग करते हैं।</li>
+                        <li>उनका प्रस्तुतीकरण संवादात्मक होता है, हालाँकि कभी-कभी प्रतिभागियों की थोड़ी अधिक भागीदारी हो सकती है।</li>
+                        <li>वे अधिकांश प्रश्नों का आत्मविश्वास से उत्तर देते हैं, और उनके उत्तर व्यावहारिक होते हैं जो आम तौर पर समझ को बढ़ाते हैं।</li>
+                        <li>वे किसी प्रश्न या योगदान के बारे में अपनी समझ को प्रतिबिंबित करने में सक्षम होते हैं, और कभी-कभी प्रश्नकर्ता के स्वयं के सीखने का समर्थन करने के लिए प्रश्नों का उपयोग कर सकते हैं, या उन्हें दूसरों के लिए खोल सकते हैं।</li>
+                    </ul>
+                </td></tr>
+                <tr><td class="p-2 border border-blue-200 text-center font-bold">3</td><td class="p-2 border border-blue-200">
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>प्रशिक्षु अवधारणाओं को समझाने में पर्याप्त सटीकता प्रदान करते हैं, लेकिन उनके स्पष्टीकरण में कभी-कभी स्पष्टता की कमी हो सकती है या वे उतने आकर्षक नहीं हो सकते।</li>
+                        <li>वे उदाहरणों का उपयोग करने का प्रयास करते हैं, लेकिन ये हमेशा विषय से प्रासंगिक नहीं लग सकते या अस्पष्ट हो सकते हैं।</li>
+                        <li>जब वे प्रश्नों का उत्तर देते हैं, तो कुछ उत्तरों में गहराई की कमी हो सकती है या प्रतिभागियों के लिए अवधारणा पूरी तरह से स्पष्ट न हो।</li>
+                        <li>वे किसी प्रश्न या योगदान के बारे में अपनी समझ को सटीक रूप से व्यक्त करने में, या प्रश्नकर्ता की स्वयं की शिक्षा का समर्थन करने के लिए प्रश्नों का उपयोग करने में, या उन्हें दूसरों के सामने प्रस्तुत करने में सहज नहीं होते हैं।</li>
+                    </ul>
+                </td></tr>
+                <tr><td class="p-2 border border-blue-200 text-center font-bold">2</td><td class="p-2 border border-blue-200">
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>प्रशिक्षु (mentee) द्वारा अवधारणाओं की व्याख्या कभी-कभी अस्पष्ट या अत्यधिक जटिल होती है।</li>
+                        <li>उन्हें विचारों को सरल शब्दों में समझाने में कठिनाई हो सकती है, और प्रस्तुति एकतरफा या संवादहीन लग सकती है।</li>
+                        <li>वे उदाहरण देते हैं, लेकिन ये अस्पष्ट हो सकते हैं या विषय से स्पष्ट रूप से जुड़े न हों।</li>
+                        <li>प्रश्नों के उत्तर अस्पष्ट या अधूरे हो सकते हैं, जिससे प्रतिभागियों में कुछ भ्रम हो सकता है।</li>
+                        <li>प्रशिक्षु प्रश्न की समझ को प्रतिबिंबित नहीं कर पाता है या प्रश्नकर्ता को शामिल नहीं कर पाता है।</li>
+                        <li>कुल मिलाकर, प्रस्तुति प्रतिभागियों को पूरी तरह से शामिल नहीं कर पाती है या मुख्य अवधारणाओं को स्पष्ट करने के लिए अनुवर्ती (follow up) कार्रवाई की आवश्यकता हो सकती है।</li>
+                    </ul>
+                </td></tr>
+                <tr><td class="p-2 border border-blue-200 text-center font-bold">1</td><td class="p-2 border border-blue-200">
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>प्रशिक्षु (mentee) को अवधारणाओं (concepts) को स्पष्ट रूप से समझाने में कठिनाई होती है।</li>
+                        <li>उनकी व्याख्याएँ या तो अत्यधिक जटिल या बहुत अस्पष्ट होती हैं, जिससे प्रतिभागियों के लिए विषय को समझना मुश्किल हो जाता है।</li>
+                        <li>वे शायद ही कभी उदाहरणों का उपयोग करते हैं, या दिए गए उदाहरण अप्रासंगिक होते हैं, जिससे सीखना अकादमिक लगता है या वास्तविक दुनिया के अनुप्रयोग से अलग हो जाता है।</li>
+                        <li>प्रश्नों के उत्तर अक्सर गलत, अस्पष्ट या पर्याप्त विवरण के अभाव में दिए जाते हैं, जिससे भ्रम की स्थिति पैदा होती है।</li>
+                        <li>प्रशिक्षु प्रश्न की समझ को प्रतिबिंबित नहीं करता है या प्रश्नकर्ता से संवाद नहीं करता है।</li>
+                        <li>प्रस्तुति में संवाद की कमी होती है, और प्रतिभागी विषय की सीमित समझ के साथ ही लौट सकते हैं।</li>
+                    </ul>
+                </td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+                    </div>
+                    <div class="hc-guideline-panel hc-guideline-content" data-guideline-panel="eng" hidden>
+                        <ul class="list-disc pl-5 text-[11px] text-gray-700 space-y-0.5 bg-blue-50/60 p-2.5 rounded border border-blue-100">
                     <li>Clarity in sharing of concepts, with simple, interactive delivery supported with relevant examples, preferably from own experience, so that it doesn't remain academic only.</li>
                     <li>Confidently answering questions of participants and making learning interesting through insightful answers.</li>
                     <li>Concept clarity can also be ascertained through your slides (pptx doc) if you make any.</li>
@@ -624,7 +730,9 @@ th,td{overflow-wrap:anywhere}
                             </tr>
                         </tbody>
                     </table>
-                </div></div></details><div class="hc-question-grid hc-grid-20-80"><div class="hc-question-left"><div class="hc-subheading">5a. Curve Point</div><div>
+                </div>
+                    </div>
+                </div><div class="hc-question-grid hc-grid-20-80"><div class="hc-question-left"><div class="hc-subheading">5a. Curve Point</div><div>
                     
                     <div class="hc-choice-list">
                         <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
@@ -660,7 +768,79 @@ th,td{overflow-wrap:anywhere}
             <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
                 <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
                     6. "Walking the Talk" (Presentation)
-                </h2><details class="hc-guidelines"><summary>View Guidelines</summary><div class="hc-guideline-content"><div class="text-[11px] text-gray-700 space-y-1.5 bg-amber-50/60 p-2.5 rounded border border-amber-100 leading-relaxed">
+                </h2>
+                <div class="hc-guideline-language" data-guideline-group="walking-talk">
+                    <div class="hc-guideline-controls">
+                        <button type="button" class="hc-guideline-toggle" data-guideline-toggle="eng"
+                                aria-expanded="false">View Guidelines in Eng</button>
+                        <button type="button" class="hc-guideline-toggle" data-guideline-toggle="hin"
+                                aria-expanded="false">View Guidelines in Hindi</button>
+                    </div>
+                    <div class="hc-guideline-panel hc-guideline-content" data-guideline-panel="hin" hidden>
+                        
+<div class="hc-hindi-guideline" lang="hi">
+    <div class="rounded border border-amber-300 bg-amber-50/60 p-3 space-y-2">
+        <h3 class="font-bold text-gray-900">अपनी बात पर अमल करना - Walking the talk</h3>
+        <ul class="list-disc pl-5 space-y-1">
+            <li>प्रस्तुतकर्ता की उपस्थिति का गुण - अभिवादन, मुस्कुराहट, चेहरे के भावों के माध्यम से गर्मजोशी/सुलभ उपस्थिति स्थापित करना।</li>
+            <li>प्रस्तुतकर्ता का स्वयं और प्रतिभागियों के साथ जुड़ाव।</li>
+            <li>प्रस्तुतकर्ता किस हद तक LPoC, HC चेतना, सिद्धांतों और प्रथाओं के अनुरूप सुन और बोल रहा है।</li>
+        </ul>
+        <p><strong>नोट:</strong> "वॉक द टॉक" या "उपस्थिति की गुणवत्ता" के संदर्भ में, स्वयं के साथ एक मजबूत संबंध का अर्थ है कि व्यक्ति अपने आंतरिक मूल्यों और सिद्धांतों के साथ संरेखित है, और वे अपनी बातचीत में अपना सच्चा, प्रामाणिक स्वरूप लाते हैं। इसमें अपनी कमजोरी को स्वीकार करना शामिल हो सकता है - संयम के साथ (मुझे अभी उत्तर के बारे में निश्चित नहीं है, बाद में बताऊँगा)। यह जुड़ाव व्यक्ति को ईमानदारी, स्पष्टता और आत्मविश्वास के साथ कार्य करने की अनुमति देता है, क्योंकि वे अपने मूल विश्वासों और भावनाओं से विमुख नहीं होते हैं।</p>
+        <p><strong>उदाहरण:</strong> बीच में टोकना, "चाहिए" और "ज़रूर" जैसे शब्दों का प्रयोग, अलगावकारी भाषा का प्रयोग, सहानुभूति न दिखाना, त्वरित समाधान प्रदान करना।</p>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse border border-amber-300">
+            <thead><tr class="bg-amber-100 text-gray-900">
+                <th class="p-2 border border-amber-300 text-center w-20">वक्र बिंदु</th>
+                <th class="p-2 border border-amber-300 text-left">वर्णन - Walking the talk (अपनी बात पर अमल करना)</th>
+            </tr></thead>
+            <tbody class="bg-white">
+                <tr><td class="p-2 border border-amber-300 text-center font-bold">5</td><td class="p-2 border border-amber-300">
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>प्रशिक्षु (mentee) लगातार उत्कृष्ट उपस्थिति का प्रदर्शन करता है। उदाहरण - वैचारिक स्पष्टता के लिए चैट या प्लेनरी में साझा की गई बातों को आपस में जोड़ना (उदाहरण साझा करना), मुस्कुराना, नोट्स न देखना या सीधे वहीं से पढ़ना, सभी को शामिल करना।</li>
+                        <li>वे दूसरों का गर्मजोशी से अभिवादन करते हैं, अक्सर मुस्कुराते हैं, और बातचीत के दौरान एक बेहद मिलनसार और खुला व्यवहार बनाए रखते हैं।</li>
+                        <li>वे स्वयं और अपने प्रतिभागियों, दोनों के साथ एक मजबूत संबंध बनाते हैं।</li>
+                        <li>वे गहराई से सुनते हैं और पूरी तरह से जुड़ते हैं, LPoC, HC और प्रासंगिक प्रथाओं के सिद्धांतों को अपनाते हैं।</li>
+                        <li>उनकी बातचीत और कार्य उच्च स्तर की जागरूकता और बताए गए मूल्यों के साथ संरेखण को दर्शाते हैं।</li>
+                    </ul>
+                    <p class="mt-2"><strong>उदाहरण:</strong> किसी भी प्रकार की उत्तेजक स्थिति में LPoC का उपयोग करते हुए संयमित तरीके से प्रतिक्रिया देना, सुधार न करते हुए, प्रतिभागियों को गहराई से समझने के लिए उनसे जुड़ना और उनके कुछ प्रश्नों के उत्तर देते हुए उन्हें चिंतन के लिए आमंत्रित करना (उन्हें आत्मनिरीक्षण की स्थिति में लाना)।</p>
+                </td></tr>
+                <tr><td class="p-2 border border-amber-300 text-center font-bold">4</td><td class="p-2 border border-amber-300">
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>प्रशिक्षु (Mentee) एक गर्मजोशीपूर्ण और मिलनसार उपस्थिति बनाए रखता है, लगातार अभिवादन करता है और गैर-मौखिक संचार (चेहरे के भाव) या उत्साहवर्धक शब्दों के माध्यम से खुलापन प्रदर्शित करता है।</li>
+                        <li>वे सक्रिय रूप से सुनने में संलग्न होते हैं, और यद्यपि कभी-कभी चूक हो सकती है, उनकी उपस्थिति आम तौर पर LPoC और HC के सिद्धांतों के अनुरूप होती है।</li>
+                        <li>उनके शब्द और कार्य अधिकांशतः बताए गए सिद्धांतों के अनुरूप होते हैं, और वे स्वयं और प्रतिभागियों, दोनों के साथ एक अच्छा संबंध बनाते हैं, भले ही कभी-कभी गहरे संबंध के कुछ अवसर चूक जाते हों।</li>
+                    </ul>
+                </td></tr>
+                <tr><td class="p-2 border border-amber-300 text-center font-bold">3</td><td class="p-2 border border-amber-300">
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>प्रशिक्षु पर्याप्त उपस्थिति प्रदर्शित करता है, लेकिन उसके कुछ क्षण ऐसे भी हो सकते हैं जब वह अलग-थलग पड़ जाता है या उसकी गर्मजोशी में कोई बदलाव आता है (उदाहरण के लिए, कभी-कभी अभिवादन करना या कम मुस्कुराना)।</li>
+                        <li>वे दूसरों की बात सुनते और प्रतिक्रिया देते हैं, लेकिन प्रतिभागियों या स्वयं से उनका जुड़ाव सतही लग सकता है।</li>
+                        <li>LPoC, HC और अन्य प्रथाओं के सिद्धांतों का उनका पालन स्पष्ट है, लेकिन हमेशा सुसंगत नहीं होता।</li>
+                    </ul>
+                </td></tr>
+                <tr><td class="p-2 border border-amber-300 text-center font-bold">2</td><td class="p-2 border border-amber-300">
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>वे कभी-कभी ऐसे तरीके से बोलते हैं जो LPoC, HC या अन्य संबंधित प्रथाओं के सिद्धांतों के विपरीत होते हैं।</li>
+                        <li>हालाँकि जुड़ाव के कुछ क्षण होते हैं, लेकिन ये अक्सर नहीं होते, और कभी-कभी उनकी उपस्थिति उनके मूल्यों से असंबद्ध या असंगत लग सकती है।</li>
+                    </ul>
+                </td></tr>
+                <tr><td class="p-2 border border-amber-300 text-center font-bold">1</td><td class="p-2 border border-amber-300">
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>प्रतिभागियों से जुड़ना चुनौतीपूर्ण होता है।</li>
+                        <li>वे सक्रिय रूप से सुनने में कठिनाई महसूस करते हैं और अक्सर ऐसे तरीके से बोलते हैं जो LPoC और HC के सिद्धांतों के विपरीत होते हैं।</li>
+                        <li>स्वयं और प्रतिभागियों से उनका जुड़ाव सीमित होता है, और उनके शब्दों, कार्यों और मूल्यों के बीच संरेखण का स्पष्ट अभाव होता है।</li>
+                    </ul>
+                </td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+                    </div>
+                    <div class="hc-guideline-panel hc-guideline-content" data-guideline-panel="eng" hidden>
+                        <div class="text-[11px] text-gray-700 space-y-1.5 bg-amber-50/60 p-2.5 rounded border border-amber-100 leading-relaxed">
                     <p><strong>Quality of presence of presenter:</strong> Greeting, smiling, establishing warm/approachable presence through facial expressions.</p>
                     <p><strong>Connection of the presenter</strong> with Self and the participants. To what extent is the presenter listening and speaking in accord with LPoC, HC consciousness, principles and practices.</p>
                     <p><strong>Note:</strong> A strong connection with self means being aligned with inner values and principles and bringing your true, authentic self to interactions—including acknowledging vulnerability with composure (e.g., <em>"the mentee is not sure of the answer right now, will get back"</em>).</p>
@@ -727,7 +907,9 @@ th,td{overflow-wrap:anywhere}
                             </tr>
                         </tbody>
                     </table>
-                </div></div></details><div class="hc-question-grid hc-grid-20-80"><div class="hc-question-left"><div class="hc-subheading">6a. Curve Point</div><div>
+                </div>
+                    </div>
+                </div><div class="hc-question-grid hc-grid-20-80"><div class="hc-question-left"><div class="hc-subheading">6a. Curve Point</div><div>
                     
                     <div class="hc-choice-list">
                         <label class="flex items-center gap-2 w-full px-2.5 py-2 border rounded-md cursor-pointer hover:bg-indigo-50 bg-white">
@@ -2260,5 +2442,31 @@ th,td{overflow-wrap:anywhere}
             syncFixedHeaderOffset();
         });
     </script>
+
+<script id="hc-bilingual-guideline-toggle">
+(function () {
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-guideline-toggle]");
+        if (!button) return;
+        const group = button.closest("[data-guideline-group]");
+        if (!group) return;
+        const language = button.getAttribute("data-guideline-toggle");
+        const panel = group.querySelector('[data-guideline-panel="' + language + '"]');
+        if (!panel) return;
+        const wasOpen = !panel.hidden;
+        group.querySelectorAll("[data-guideline-panel]").forEach(function (item) {
+            item.hidden = true;
+        });
+        group.querySelectorAll("[data-guideline-toggle]").forEach(function (item) {
+            item.setAttribute("aria-expanded", "false");
+        });
+        if (!wasOpen) {
+            panel.hidden = false;
+            button.setAttribute("aria-expanded", "true");
+        }
+    });
+})();
+</script>
+
 </body>
 </html>
