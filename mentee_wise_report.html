@@ -453,7 +453,7 @@ function openRecordingGraph(sourceItem,allFeedback){
   options:{
    responsive:true,
    maintainAspectRatio:false,
-   layout:{padding:{top:132,bottom:12,left:10,right:10}},
+   layout:{padding:{top:92,bottom:12,left:10,right:10}},
    interaction:{mode:'index',intersect:false},
    scales:{
     y:{min:0,max:5,ticks:{stepSize:1},title:{display:true,text:'Curve Point (1–5)'}},
@@ -494,7 +494,7 @@ function openRecordingGraph(sourceItem,allFeedback){
       font:{size:11},
       generateLabels(){
        return topics.map((topic,index)=>({
-        text:averages[index]?[topic.label,'Avg: '+averages[index]]:topic.label,
+        text:averages[index]?[topic.label,'Avg: '+averages[index],'\u00A0']:topic.label,
         fillStyle:topic.color,
         strokeStyle:topic.color,
         lineWidth:1,
