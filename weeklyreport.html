@@ -260,7 +260,7 @@ th,td{overflow-wrap:anywhere}
                 <span id="my-count-badge" class="text-[11px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full font-semibold">0</span>
             </div>
             <p class="text-[10px] text-gray-500 mb-2.5">
-                Your reports are linked to your login. You can view, edit, or delete them before mentor review.
+                Your reports are linked to your login. You can view, edit, or delete them before submitting to mentors.
             </p>
 
             <div class="overflow-x-auto table-wrap">
@@ -270,7 +270,7 @@ th,td{overflow-wrap:anywhere}
                             <th class="py-1.5 px-2 border-b">Week</th>
                             <th class="py-1.5 px-2 border-b">Reflection Preview</th>
                             <th class="py-1.5 px-2 border-b">Link</th>
-                            <th class="py-1.5 px-2 border-b">Review Status</th>
+                            <th class="py-1.5 px-2 border-b">Status</th>
                             <th class="py-1.5 px-2 border-b">Actions</th>
                         </tr>
                     </thead>
@@ -311,8 +311,8 @@ th,td{overflow-wrap:anywhere}
     <!-- Review submission confirmation: explicit Yes / No -->
     <div id="review-confirm-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-3 modal-backdrop">
         <div class="bg-white rounded-lg shadow-xl max-w-xs w-full p-4 text-center text-xs modal-card">
-            <h3 class="text-sm font-bold text-gray-800 mb-2">Submit Self Journey Report to Mentors for Review?</h3>
-            <p class="text-gray-700 mb-4">Once you submit this report for mentor review, you will no longer be able to edit or delete this entry. Do you want to continue?</p>
+            <h3 class="text-sm font-bold text-gray-800 mb-2">Submit Self Journey Report to Mentors?</h3>
+            <p class="text-gray-700 mb-4">Once you submit this report to mentors, you will no longer be able to edit or delete this entry. Do you want to continue?</p>
             <div class="flex gap-2 justify-center">
                 <button type="button" onclick="confirmSubmitForReview()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-5 rounded text-xs btn-primary">Yes</button>
                 <button type="button" onclick="cancelSubmitForReview()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-1.5 px-5 rounded text-xs btn-secondary">No</button>
@@ -658,7 +658,7 @@ th,td{overflow-wrap:anywhere}
         function submitForMentorReview(submissionId) {
             const rec = submissionsStore[submissionId];
             if (!rec) return;
-            if (isSubmittedForReview(rec)) return showAlert("This report has already been submitted for mentor review.");
+            if (isSubmittedForReview(rec)) return showAlert("This report has already been submitted to mentors.");
             pendingReviewSubmissionId = submissionId;
             document.getElementById("review-confirm-modal").classList.remove("hidden");
         }
@@ -682,7 +682,7 @@ th,td{overflow-wrap:anywhere}
             }
 
             if (isSubmittedForReview(rec)) {
-                return showAlert("This report has already been submitted for mentor review.");
+                return showAlert("This report has already been submitted to mentors.");
             }
 
             // Use the owner key captured for this row, not a mutable global key.
@@ -720,11 +720,11 @@ th,td{overflow-wrap:anywhere}
             }).then(result => {
                 if (result.alreadySubmitted) {
                     loadMySubmissions();
-                    return showAlert("This report has already been submitted for mentor review.");
+                    return showAlert("This report has already been submitted to mentors.");
                 }
 
                 loadMySubmissions();
-                showAlert("Your Self Journey report has been submitted to mentors for review. Edit and Delete are now disabled. A confirmation email will be sent to you, and mentors will be notified.");
+                showAlert("Your Self Journey report has been submitted to mentors. Edit and Delete are now disabled. A confirmation email will be sent to you, and mentors will be notified.");
 
                 fetch(WEB_APP_URL, {
                     method: "POST",
@@ -740,7 +740,7 @@ th,td{overflow-wrap:anywhere}
                 ));
             }).catch(err => {
                 console.error("Review submission failed. Firebase path:", entryPath, err);
-                showAlert(err.message || "Could not submit this report for mentor review. Please try again.");
+                showAlert(err.message || "Could not submit this report to mentors. Please try again.");
             });
         }
 
@@ -750,7 +750,7 @@ th,td{overflow-wrap:anywhere}
                 return showAlert("This submission could not be found. Please refresh your submissions and try again.");
             }
             if (!isSubmittedForReview(rec)) {
-                return showAlert("Please submit this report for mentor review before downloading its PDF receipt.");
+                return showAlert("Please submit this report to mentors before downloading its PDF receipt.");
             }
 
             try {
@@ -793,8 +793,8 @@ th,td{overflow-wrap:anywhere}
                     
                     "Entry Created: " + pdfText(rec.created_at),
                     "Last Updated: " + pdfText(rec.updated_at || rec.created_at),
-                    "Mentor Review Status: Submitted for Review",
-                    "Review Submitted At: " + pdfText(
+                    "Submission Status: Submitted",
+                    "Submitted to Mentors At: " + pdfText(
                         rec.submitted_for_review_at ||
                         (rec.submitted_for_review_at_ms
                             ? new Date(Number(rec.submitted_for_review_at_ms)).toLocaleString()
@@ -885,7 +885,7 @@ th,td{overflow-wrap:anywhere}
         function startEdit(submissionId) {
             const rec = submissionsStore[submissionId];
             if (!rec) return;
-            if (isSubmittedForReview(rec)) return showAlert("This entry has been submitted for mentor review and can no longer be edited.");
+            if (isSubmittedForReview(rec)) return showAlert("This entry has been submitted to mentors and can no longer be edited.");
             setViewMode("form");
             editingId = submissionId;
             document.getElementById("edit-badge").classList.remove("hidden");
@@ -912,7 +912,7 @@ th,td{overflow-wrap:anywhere}
             if (!weekVal) return showAlert("Please select a week.");
             if (!reflections) return showAlert("Please enter your reflections.");
             if (editingId && isSubmittedForReview(submissionsStore[editingId])) {
-                return showAlert("This report has already been submitted for mentor review and cannot be edited.");
+                return showAlert("This report has already been submitted to mentors and cannot be edited.");
             }
 
             const ownerKey = sanitizeKey(currentProfile.ps_id || forwardedUserId || participantName);
@@ -997,7 +997,7 @@ th,td{overflow-wrap:anywhere}
                     statusEl.classList.add("hidden");
                     cancelEdit();
                     loadMySubmissions();
-                    showAlert("Self Journey report submitted.\n\nIf you do not click ‘Submit to Mentors for Review’ within 48 hours, this report will automatically be submitted to mentors for review.");
+                    showAlert("Self Journey report submitted.\n\nIf you do not click ‘Submit to Mentors’ within 48 hours, this report will automatically be submitted to mentors.");
                 });
             }).catch(err => {
                 saveBtn.disabled = false;
@@ -1029,7 +1029,7 @@ th,td{overflow-wrap:anywhere}
             const rec = submissionsStore[submissionId];
             if (!rec) return;
             if (isSubmittedForReview(rec)) {
-                return showAlert("This entry has been submitted for mentor review and can no longer be deleted.");
+                return showAlert("This entry has been submitted to mentors and can no longer be deleted.");
             }
             pendingDeleteSubmissionId = submissionId;
             document.getElementById("delete-confirm-modal").classList.remove("hidden");
@@ -1048,7 +1048,7 @@ th,td{overflow-wrap:anywhere}
             const rec = submissionsStore[submissionId];
             if (!rec) return showAlert("This entry is no longer in your submissions list. Please refresh.");
             if (isSubmittedForReview(rec)) {
-                return showAlert("This entry has been submitted for mentor review and can no longer be deleted.");
+                return showAlert("This entry has been submitted to mentors and can no longer be deleted.");
             }
 
             const ownerKey = rec._firebase_owner_key || rec.user_key || activeUserKey;
@@ -1096,7 +1096,7 @@ th,td{overflow-wrap:anywhere}
                 tbody.innerHTML = "";
                 entries.forEach(item => {
                     const submitted = isSubmittedForReview(item);
-                    const statusLabel = submitted ? "Submitted for Review" : "Pending";
+                    const statusLabel = submitted ? "Submitted" : "Pending";
                     const statusClass = submitted ? "text-green-700 bg-green-50" : "text-amber-700 bg-amber-50";
                     const tr = document.createElement("tr");
                     tr.innerHTML = `
@@ -1111,7 +1111,7 @@ th,td{overflow-wrap:anywhere}
                                 <button type="button" onclick="viewSubmission('${item.id}')" class="border rounded px-1.5 py-1" title="View">View</button>
                                 <button type="button" onclick="startEdit('${item.id}')" class="border rounded px-1.5 py-1 ${submitted ? "opacity-40 cursor-not-allowed" : ""}" ${submitted ? "disabled" : ""} title="Edit">Edit</button>
                                 <button type="button" onclick="deleteSubmission('${item.id}')" class="border rounded px-1.5 py-1 ${submitted ? "opacity-40 cursor-not-allowed" : ""}" ${submitted ? "disabled" : ""} title="Delete">Delete</button>
-                                <button type="button" onclick="submitForMentorReview('${item.id}')" class="border rounded px-1.5 py-1 bg-indigo-50 text-indigo-700 ${submitted ? "opacity-40 cursor-not-allowed" : ""}" ${submitted ? "disabled" : ""} title="Submit to Mentors for Review">Submit to Mentors for Review</button>
+                                <button type="button" onclick="submitForMentorReview('${item.id}')" class="border rounded px-1.5 py-1 bg-indigo-50 text-indigo-700 ${submitted ? "opacity-40 cursor-not-allowed" : ""}" ${submitted ? "disabled" : ""} title="Submit to Mentors">Submit to Mentors</button>
                                 <button type="button" onclick="downloadSelfJourneyReceipt('${item.id}')" class="border rounded px-1.5 py-1 ${submitted ? "bg-green-50 text-green-700" : "opacity-40 cursor-not-allowed"}" ${submitted ? "" : "disabled"} title="Download submission details as PDF">Download PDF</button>
                             </div>
                         </td>
