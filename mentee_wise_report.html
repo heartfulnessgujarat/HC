@@ -40,6 +40,22 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 .scroll{overflow-x:auto}.wide{grid-column:1/-1}.chartbox{height:290px;position:relative}
 .details{white-space:pre-wrap;overflow-wrap:anywhere;max-width:360px}
 #error{color:var(--red);white-space:pre-wrap}
+
+.recommend-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.recommend-total-line{grid-column:1/-1;color:#334155;font-size:12px;margin-bottom:0}
+.recommend-total{border:1px solid #e2e8f0;border-radius:9px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.recommend-total .recommend-label{font-size:12px;font-weight:700;line-height:1.3}
+.recommend-total .recommend-count{font-size:22px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.recommend-total.recommended{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.recommend-total.improvement{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.recommend-total.not-recommended{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.recommend-breakdown{margin-top:16px}
+.recommend-breakdown h4{font-size:13px;margin:0 0 8px;color:#1e293b}
+.recommend-breakdown table th,.recommend-breakdown table td{text-align:center}
+.recommend-breakdown table th:first-child,.recommend-breakdown table td:first-child{text-align:left}
+.recommend-breakdown tfoot td{font-weight:800;background:#f8fafc}
+@media(max-width:520px){.recommend-summary{grid-template-columns:1fr}.recommend-total-line{grid-column:auto}}
+
 @media(max-width:720px){.grid{grid-template-columns:1fr}.selector{grid-template-columns:1fr}.wide{grid-column:auto}main{padding:12px}.chartbox{height:260px}}
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:1000;padding:16px;display:flex;align-items:center;justify-content:center}
 .modal[hidden]{display:none!important}.modal-card{background:white;border-radius:12px;width:min(760px,100%);max-height:88vh;overflow:auto;padding:18px;box-shadow:0 18px 60px #0f172a40}
@@ -308,7 +324,14 @@ body.graph-modal-open{overflow:hidden!important}
     <section class="panel wide"><h3>3. Mentors Feedback Report</h3><div id="mentorFeedback"></div></section>
     <section class="panel wide"><h3>4. Weekly Journey Reports</h3><div id="journey"></div></section>
     <section class="panel graph-panel"><h3>5. Overall Learning Curve Point Graph based on feedback from all mentors</h3><button type="button" class="graph-view-btn" data-graph-canvas="curveChart" data-graph-title="Overall Learning Curve Point Graph based on feedback from all mentors">View Full Screen Graph</button><p class="muted graph-note">Each group represents one submitted mentor-feedback record. The averages are calculated across all submitted mentor-feedback records; mentee feedback is not included.</p><div class="chartbox graph-staging" aria-hidden="true"><canvas id="curveChart"></canvas></div></section>
-    <section class="panel graph-panel"><h3>6. Final Mentor Recommendations</h3><button type="button" class="graph-view-btn" data-graph-canvas="recommendChart" data-graph-title="Final Mentor Recommendations">View Full Screen Graph</button><p class="muted graph-note">Counts are based on the final recommendation recorded by all mentors for each recording.</p><div class="chartbox graph-staging" aria-hidden="true"><canvas id="recommendChart"></canvas></div></section>
+    <section class="panel graph-panel">
+      <h3>6. Final Recommendations from All Mentors</h3>
+      <div id="recommendSummary" class="recommend-summary" aria-live="polite"></div>
+      <button type="button" class="graph-view-btn" data-graph-canvas="recommendChart" data-graph-title="Final Recommendations from All Mentors">View Full Screen Graph</button>
+      <p class="muted graph-note">Overall totals and mentor-wise counts are based on submitted mentor-feedback records. Mentee feedback is not included.</p>
+      <div id="recommendBreakdown" class="recommend-breakdown"></div>
+      <div class="chartbox graph-staging" aria-hidden="true"><canvas id="recommendChart"></canvas></div>
+    </section>
   </div>
 </div>
 </main>
@@ -790,7 +813,58 @@ function renderSelected(){
   plugins:[barValueLabels]
  });
  const counts={'Recommended':0,'Need Improvement':0,'Not Recommended':0};
- graphFeedback.forEach(x=>{const v=norm(recommendation(x.fb));if(v.includes('not recommend'))counts['Not Recommended']++;else if(v.includes('need')||v.includes('improve')||v.includes('practice'))counts['Need Improvement']++;else if(v.includes('recommend'))counts['Recommended']++;});
+ const mentorCounts=new Map();
+ graphFeedback.forEach(item=>{
+  const value=norm(recommendation(item.fb));
+  let category='';
+  if(value.includes('not recommend'))category='Not Recommended';
+  else if(value.includes('need')||value.includes('improve')||value.includes('practice'))category='Need Improvement';
+  else if(value.includes('recommend'))category='Recommended';
+  if(!category)return;
+
+  counts[category]++;
+  const mentorLabel=mentorDisplayName(item);
+  const mentorKey=norm(mentorLabel);
+  if(!mentorCounts.has(mentorKey)){
+   mentorCounts.set(mentorKey,{mentor:mentorLabel,Recommended:0,'Need Improvement':0,'Not Recommended':0,total:0});
+  }
+  const mentorRow=mentorCounts.get(mentorKey);
+  mentorRow[category]++;
+  mentorRow.total++;
+ });
+
+ const totalRecommendations=Object.values(counts).reduce((sum,value)=>sum+value,0);
+ const summary=$('recommendSummary');
+ if(summary){
+  summary.innerHTML=
+   '<div class="recommend-total-line">Total counted recommendations: <strong>'+totalRecommendations+'</strong></div>'+
+   '<div class="recommend-total recommended"><span class="recommend-label">Recommended</span><span class="recommend-count">'+counts['Recommended']+'</span></div>'+
+   '<div class="recommend-total improvement"><span class="recommend-label">Need Improvement</span><span class="recommend-count">'+counts['Need Improvement']+'</span></div>'+
+   '<div class="recommend-total not-recommended"><span class="recommend-label">Not Recommended</span><span class="recommend-count">'+counts['Not Recommended']+'</span></div>';
+ }
+
+ const breakdown=$('recommendBreakdown');
+ if(breakdown){
+  const mentorRows=Array.from(mentorCounts.values()).sort((a,b)=>a.mentor.localeCompare(b.mentor));
+  if(!mentorRows.length){
+   breakdown.innerHTML='<h4>Mentor-wise Breakdown</h4><div class="empty">No submitted final recommendations are available for this mentee.</div>';
+  }else{
+   const body=mentorRows.map(row=>
+    '<tr><td>'+safe(row.mentor).replace(/\n/g,'<br>')+'</td>'+
+    '<td>'+row.Recommended+'</td><td>'+row['Need Improvement']+'</td>'+
+    '<td>'+row['Not Recommended']+'</td><td>'+row.total+'</td></tr>'
+   ).join('');
+   breakdown.innerHTML=
+    '<h4>Mentor-wise Breakdown</h4>'+
+    '<div class="scroll"><table class="recommendation-breakdown-table">'+
+    '<thead><tr><th>Mentor</th><th>Recommended</th><th>Need Improvement</th><th>Not Recommended</th><th>Total</th></tr></thead>'+
+    '<tbody>'+body+'</tbody>'+
+    '<tfoot><tr><td>Overall Total</td><td>'+counts['Recommended']+'</td>'+
+    '<td>'+counts['Need Improvement']+'</td><td>'+counts['Not Recommended']+'</td>'+
+    '<td>'+totalRecommendations+'</td></tr></tfoot></table></div>';
+  }
+ }
+
  if(recommendChart)recommendChart.destroy();recommendChart=new Chart($('recommendChart'),{type:'bar',data:{labels:Object.keys(counts),datasets:[{label:'Mentor responses',data:Object.values(counts)}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}},plugins:[barValueLabels]});
  $('loadStatus').textContent=`Report loaded · ${recs.length} submitted recording(s), ${allFeedback.length} mentor feedback record(s), ${weeks.length} weekly report(s).`;
 }
