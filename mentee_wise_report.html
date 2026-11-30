@@ -400,7 +400,9 @@ function mentorDisplayName(item){
 function openRecordingGraph(sourceItem,allFeedback){
  const modal=$('recordingGraphModal'),host=$('recordingGraphChartHost');
  if(!modal||!host||!sourceItem||!sourceItem.rec)return;
- const recordingItems=(allFeedback||[]).filter(x=>String(x.rec&&x.rec.key||'')===String(sourceItem.rec.key||'')&&submitted(x.fb));
+ // Each View Graph button represents exactly one mentor-feedback submission.
+ // Do not combine other mentors' feedback for the same recording.
+ const recordingItems=[sourceItem].filter(x=>submitted(x.fb));
  const topics=[
   {key:'cp_chat',label:'Responsiveness to Chat',color:'#3b82f6'},
   {key:'cp_concept',label:'Concept Clarity',color:'#ef4444'},
@@ -422,18 +424,6 @@ function openRecordingGraph(sourceItem,allFeedback){
  host.style.width=chartWidth+'px';
  host.style.height=chartHeight+'px';
 
- const averages=topics.map(topic=>{
-  const values=recordingItems.map(item=>{
-   const raw=item.fb&&item.fb[topic.key];
-   const value=Number(raw);
-   return raw!==''&&raw!==null&&raw!==undefined&&Number.isFinite(value)&&value>=1&&value<=5?value:null;
-  }).filter(value=>value!==null);
-  // Show an average only when at least two mentors have scored this parameter.
-  if(values.length<2)return '';
-  const average=values.reduce((sum,value)=>sum+value,0)/values.length;
-  return average.toFixed(2).replace(/\.?0+$/,'');
- });
-
  // Render the legend as a separate HTML row so its spacing from the 5-point
  // gridline is explicit and consistent across desktop and mobile.
  const externalLegend=document.createElement('div');
@@ -450,12 +440,6 @@ function openRecordingGraph(sourceItem,allFeedback){
   titleRow.appendChild(swatch);
   titleRow.appendChild(title);
   item.appendChild(titleRow);
-  if(averages[index]){
-   const avg=document.createElement('span');
-   avg.textContent='Avg: '+averages[index];
-   avg.style.cssText='margin-left:27px;line-height:1.35;';
-   item.appendChild(avg);
-  }
   externalLegend.appendChild(item);
  });
  host.appendChild(externalLegend);
