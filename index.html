@@ -2863,6 +2863,24 @@ main#main-content {
             let newCountry = document.getElementById('update-profile-country').value.trim();
             let newState = document.getElementById('update-profile-state-text').value.trim();
 
+            // Centre, State / Province, and Country are mandatory profile fields.
+            // Validate again at save time as a final safeguard.
+            if (!newCentre) {
+                showCustomAlert("Centre cannot be empty.");
+                document.getElementById('update-profile-centre').focus();
+                return;
+            }
+            if (!newState) {
+                showCustomAlert("State / Province cannot be empty.");
+                document.getElementById('update-profile-state-text').focus();
+                return;
+            }
+            if (!newCountry) {
+                showCustomAlert("Country cannot be empty.");
+                document.getElementById('update-profile-country').focus();
+                return;
+            }
+
             let payload = {};
             let updatedFieldsList = [];
             if (newMob !== (currentActiveUser.ps_mob || "")) { payload.ps_mob = newMob; updatedFieldsList.push("ps_mob"); }
@@ -2949,6 +2967,32 @@ main#main-content {
                     }
                     if (!isIndia && (!val || val.length < 5)) {
                         showCustomAlert("Please enter a valid contact number.");
+                        inputElem.focus();
+                        return;
+                    }
+                    inputElem.disabled = true;
+                    inputElem.classList.add('bg-gray-100', 'cursor-not-allowed');
+                    inputElem.classList.remove('bg-white', 'ring-2', 'ring-indigo-500');
+                    btnElem.textContent = "Edit";
+                    btnElem.classList.remove('bg-green-600', 'hover:bg-green-700');
+                    btnElem.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                    unlockSaveProfileBtn();
+                } else if (fieldType === 'centre') {
+                    if (!val) {
+                        showCustomAlert("Centre cannot be empty.");
+                        inputElem.focus();
+                        return;
+                    }
+                    inputElem.disabled = true;
+                    inputElem.classList.add('bg-gray-100', 'cursor-not-allowed');
+                    inputElem.classList.remove('bg-white', 'ring-2', 'ring-indigo-500');
+                    btnElem.textContent = "Edit";
+                    btnElem.classList.remove('bg-green-600', 'hover:bg-green-700');
+                    btnElem.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                    unlockSaveProfileBtn();
+                } else if (fieldType === 'state') {
+                    if (!val) {
+                        showCustomAlert("State / Province cannot be empty.");
                         inputElem.focus();
                         return;
                     }
