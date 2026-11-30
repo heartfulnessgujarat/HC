@@ -1223,12 +1223,55 @@ th,td{overflow-wrap:anywhere}
 </body>
 </html>
 <style id="hc-form-width-image-final">
-/* Final shared form layout: aligned with the tested Weekly Report width */
-#fixed-top-shell .fixed-inner { width: min(660px, calc(100% - 24px)) !important; max-width: 660px !important; margin-left: auto !important; margin-right: auto !important; }
+/* Desktop-only full-width layout for Windows/laptop users.
+   Mobile layout is intentionally retained. */
 #fixed-top-shell { height: auto !important; min-height: 0 !important; }
 #fixed-banner-wrap, #fixed-app-logo, #app-logo { display: none !important; }
-main#main-content, #main-content { width: min(660px, calc(100% - 24px)) !important; max-width: 660px !important; margin-left: auto !important; margin-right: auto !important; }
-@media (max-width: 600px) {
- #fixed-top-shell .fixed-inner, main#main-content, #main-content { width: calc(100% - 24px) !important; max-width: none !important; }
+
+@media (min-width: 768px) {
+  #fixed-top-shell .fixed-inner {
+    width: min(94%, 1600px) !important;
+    max-width: 1600px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  main#main-content, #main-content {
+    width: min(94%, 1600px) !important;
+    max-width: 1600px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  /* Match the horizontal seven-field profile header used by the other forms. */
+  #fixed-profile-info {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    align-items: start !important;
+    column-gap: 14px !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+  #fixed-profile-info > div {
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.35 !important;
+  }
+  #fixed-profile-info > div > strong {
+    display: block !important;
+    white-space: nowrap !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #fixed-top-shell .fixed-inner, main#main-content, #main-content {
+    width: calc(100% - 24px) !important;
+    max-width: none !important;
+  }
+  #fixed-profile-info {
+    display: block !important;
+  }
+  #fixed-profile-info > div > strong {
+    display: inline !important;
+    white-space: normal !important;
+  }
 }
 </style>
