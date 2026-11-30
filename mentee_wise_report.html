@@ -307,7 +307,7 @@ body.graph-modal-open{overflow:hidden!important}
     <section class="panel"><h3>2. Mentee Feedback (Self Evaluation) Report</h3><div id="selfEval"></div></section>
     <section class="panel wide"><h3>3. Mentors Feedback Report</h3><div id="mentorFeedback"></div></section>
     <section class="panel wide"><h3>4. Weekly Journey Reports</h3><div id="journey"></div></section>
-    <section class="panel graph-panel"><h3>5. Learning Curve Graph</h3><button type="button" class="graph-view-btn" data-graph-canvas="curveChart" data-graph-title="Learning Curve Graph">View Full Screen Graph</button><p class="muted graph-note">The graph shown is based on feedback received from all mentors; mentee feedback is not included.</p><div class="chartbox graph-staging" aria-hidden="true"><canvas id="curveChart"></canvas></div></section>
+    <section class="panel graph-panel"><h3>5. Overall Learning Curve Point Graph based on feedback from all mentors</h3><button type="button" class="graph-view-btn" data-graph-canvas="curveChart" data-graph-title="Overall Learning Curve Point Graph based on feedback from all mentors">View Full Screen Graph</button><p class="muted graph-note">Each group represents one submitted mentor-feedback record. The averages are calculated across all submitted mentor-feedback records; mentee feedback is not included.</p><div class="chartbox graph-staging" aria-hidden="true"><canvas id="curveChart"></canvas></div></section>
     <section class="panel graph-panel"><h3>6. Final Mentor Recommendations</h3><button type="button" class="graph-view-btn" data-graph-canvas="recommendChart" data-graph-title="Final Mentor Recommendations">View Full Screen Graph</button><p class="muted graph-note">Counts are based on the final recommendation recorded by all mentors for each recording.</p><div class="chartbox graph-staging" aria-hidden="true"><canvas id="recommendChart"></canvas></div></section>
   </div>
 </div>
@@ -400,9 +400,7 @@ function mentorDisplayName(item){
 function openRecordingGraph(sourceItem,allFeedback){
  const modal=$('recordingGraphModal'),host=$('recordingGraphChartHost');
  if(!modal||!host||!sourceItem||!sourceItem.rec)return;
- // Each View Graph button represents exactly one mentor-feedback submission.
- // Do not combine other mentors' feedback for the same recording.
- const recordingItems=[sourceItem].filter(x=>submitted(x.fb));
+ const recordingItems=(allFeedback||[]).filter(x=>String(x.rec&&x.rec.key||'')===String(sourceItem.rec.key||'')&&submitted(x.fb));
  const topics=[
   {key:'cp_chat',label:'Responsiveness to Chat',color:'#3b82f6'},
   {key:'cp_concept',label:'Concept Clarity',color:'#ef4444'},
@@ -424,6 +422,18 @@ function openRecordingGraph(sourceItem,allFeedback){
  host.style.width=chartWidth+'px';
  host.style.height=chartHeight+'px';
 
+ const averages=topics.map(topic=>{
+  const values=recordingItems.map(item=>{
+   const raw=item.fb&&item.fb[topic.key];
+   const value=Number(raw);
+   return raw!==''&&raw!==null&&raw!==undefined&&Number.isFinite(value)&&value>=1&&value<=5?value:null;
+  }).filter(value=>value!==null);
+  // Show an average only when at least two mentors have scored this parameter.
+  if(values.length<2)return '';
+  const average=values.reduce((sum,value)=>sum+value,0)/values.length;
+  return average.toFixed(2).replace(/\.?0+$/,'');
+ });
+
  // Render the legend as a separate HTML row so its spacing from the 5-point
  // gridline is explicit and consistent across desktop and mobile.
  const externalLegend=document.createElement('div');
@@ -440,6 +450,12 @@ function openRecordingGraph(sourceItem,allFeedback){
   titleRow.appendChild(swatch);
   titleRow.appendChild(title);
   item.appendChild(titleRow);
+  if(averages[index]){
+   const avg=document.createElement('span');
+   avg.textContent='Avg: '+averages[index];
+   avg.style.cssText='margin-left:27px;line-height:1.35;';
+   item.appendChild(avg);
+  }
   externalLegend.appendChild(item);
  });
  host.appendChild(externalLegend);
@@ -625,97 +641,103 @@ function renderSelected(){
    ['Reflection',x=>'<div class="details">'+safe(x.r.reflections||x.r.reflection||x.r.weekly_reflection||x.r.journey_reflection||x.r.description||x.r.report||'No reflection text recorded.')+'</div>']
   ],'weekly-report-table');
  const graphFeedback=allFeedback.filter(x=>submitted(x.fb));
- // Consolidate every submitted mentor assessment against the same recording submission.
- // The X-axis now has one category per recording (Module + Section), not one per mentor.
+ // Section 5: one category per submitted mentor-feedback record.
+ // Every category displays that mentor's actual three curve-point scores.
  const curveTopics=[
-  {key:'Responsiveness to chat',label:'Responsiveness to Chat',color:'#3b82f6'},
-  {key:'Concept Clarity',label:'Concept Clarity',color:'#ef4444'},
-  {key:'Walking the Talk',label:'Walking the Talk',color:'#f59e0b'}
+  {key:'Responsiveness to chat',field:'cp_chat',label:'Responsiveness to Chat',color:'#3b82f6'},
+  {key:'Concept Clarity',field:'cp_concept',label:'Concept Clarity',color:'#ef4444'},
+  {key:'Walking the Talk',field:'cp_walking_talk',label:'Walking the Talk',color:'#f59e0b'}
  ];
 
- const recordingGroupMap=new Map();
- graphFeedback.forEach(item=>{
-  const recordingKey=String(item.rec&&item.rec.key||'');
-  if(!recordingGroupMap.has(recordingKey))recordingGroupMap.set(recordingKey,{rec:item.rec,feedback:[]});
-  recordingGroupMap.get(recordingKey).feedback.push(item);
+ // Keep every feedback submission separate, even when the same mentor has
+ // assessed more than one recording or multiple mentors assessed one recording.
+ const curveLabels=graphFeedback.map(item=>{
+  const mentorLines=mentorDisplayName(item).split('\n').filter(Boolean);
+  const recordingLabel=moduleSectionLabel(
+   item.rec.r.module_name||item.rec.r.module_number,
+   item.rec.r.section,
+   item.rec.key
+  );
+  const recordingLines=recordingLabel.split(', ').filter(Boolean);
+  return mentorLines.concat(recordingLines);
  });
- const recordingGroups=Array.from(recordingGroupMap.values());
- const curveLabels=recordingGroups.map(group=>moduleSectionLabel(
-  group.rec.r.module_name||group.rec.r.module_number,
-  group.rec.r.section,
-  group.rec.key
- ).replace(', ','\n'));
 
- // Legend averages are calculated in two stages:
- // 1) average the mentors' actual scores for each recording;
- // 2) average those recording-level averages equally.
- // This prevents recordings with more mentor submissions from receiving extra weight.
+ // Calculate each average directly from all valid submitted mentor scores
+ // for that parameter. Missing scores are excluded, not counted as zero.
  const topicOverallAverages=curveTopics.map(topic=>{
-  const recordingAverages=[];
-  recordingGroups.forEach(group=>{
-   const scores=group.feedback.map(item=>{
-    const entry=curveEntries(item.fb).find(value=>value.key===topic.key);
-    return entry?entry.value:null;
-   }).filter(value=>value!==null&&Number.isFinite(value));
-   if(scores.length)recordingAverages.push(scores.reduce((sum,value)=>sum+value,0)/scores.length);
-  });
-  if(!recordingAverages.length)return '—';
-  const average=recordingAverages.reduce((sum,value)=>sum+value,0)/recordingAverages.length;
+  const scores=graphFeedback.map(item=>{
+   const raw=item.fb&&item.fb[topic.field];
+   const value=Number(raw);
+   return raw!==''&&raw!==null&&raw!==undefined&&Number.isFinite(value)&&value>=1&&value<=5
+    ?value:null;
+  }).filter(value=>value!==null);
+  if(!scores.length)return '—';
+  const average=scores.reduce((sum,value)=>sum+value,0)/scores.length;
   return average.toFixed(2).replace(/\.?0+$/,'');
  });
 
- // Each bar is one mentor's actual score for that recording and topic.
- // Multiple mentors therefore appear as separate adjacent bars, never as an averaged bar.
- const curveDatasets=[];
- recordingGroups.forEach((group,groupIndex)=>{
-  group.feedback.forEach(item=>{
-   const mentorName=String(item.fb.mentor_name||item.fb.reviewer_name||item.fb.facilitator_name||item.fb.mentor_id||'Mentor').trim();
-   curveTopics.forEach(topic=>{
-    const entry=curveEntries(item.fb).find(value=>value.key===topic.key);
-    if(!entry)return;
-    const data=recordingGroups.map((_,index)=>index===groupIndex?entry.value:null);
-    curveDatasets.push({
-     label:topic.label+' — '+mentorName,
-     topicLabel:topic.label,
-     mentorName,
-     data,
-     backgroundColor:topic.color,
-     borderColor:topic.color,
-     borderWidth:1,
-     borderRadius:3,
-     maxBarThickness:34,
-     categoryPercentage:0.88,
-     barPercentage:0.9
-    });
-   });
-  });
- });
+ // Exactly three datasets: blue, red and orange. Each dataset has one value
+ // for every submitted feedback record, producing three bars per record.
+ const curveDatasets=curveTopics.map(topic=>({
+  label:topic.label,
+  topicLabel:topic.label,
+  data:graphFeedback.map(item=>{
+   const raw=item.fb&&item.fb[topic.field];
+   const value=Number(raw);
+   return raw!==''&&raw!==null&&raw!==undefined&&Number.isFinite(value)&&value>=1&&value<=5
+    ?value:null;
+  }),
+  backgroundColor:topic.color,
+  borderColor:topic.color,
+  borderWidth:1,
+  borderRadius:3,
+  maxBarThickness:58,
+  categoryPercentage:0.72,
+  barPercentage:0.86
+ }));
 
- const maxMentorsInRecording=Math.max(1,...recordingGroups.map(group=>group.feedback.length));
  const curveCanvas=$('curveChart');
- // Allow enough horizontal room for separate actual-score bars when several mentors assess one recording.
- curveGraphWidth=Math.max(window.innerWidth-28,recordingGroups.length*Math.max(210,maxMentorsInRecording*112),900);
+ // Allow horizontal scrolling when a mentee has many submitted feedback records.
+ curveGraphWidth=Math.max(
+  window.innerWidth-28,
+  graphFeedback.length*Math.max(170,Math.min(230,window.innerWidth/6)),
+  900
+ );
  curveGraphHeight=Math.max(window.innerHeight-120,620);
  if(fullView){curveCanvas.style.width=curveGraphWidth+'px';curveCanvas.style.maxWidth='none';}
  if(curveChart)curveChart.destroy();
  curveChart=new Chart(curveCanvas,{
   type:'bar',
-  data:{labels:curveLabels.length?curveLabels:['No curve-point values found'],datasets:curveDatasets},
+  data:{
+   labels:curveLabels.length?curveLabels:['No mentor feedback records found'],
+   datasets:curveDatasets
+  },
   options:{
    responsive:true,
    maintainAspectRatio:false,
-   layout:{padding:{top:58,bottom:14,left:8,right:8}},
+   layout:{padding:{top:54,bottom:18,left:8,right:8}},
    interaction:{mode:'index',intersect:false},
    scales:{
     y:{min:0,max:5,ticks:{stepSize:1},title:{display:true,text:'Curve Point (1–5)'}},
-    x:{ticks:{autoSkip:false,maxRotation:0,minRotation:0,padding:8,font:{size:11}},grid:{display:false}}
+    x:{
+     ticks:{
+      autoSkip:false,
+      maxRotation:0,
+      minRotation:0,
+      align:'center',
+      crossAlign:'center',
+      padding:10,
+      font:{size:11}
+     },
+     grid:{display:false}
+    }
    },
    plugins:{
     legend:{
      display:true,
      position:'top',
      labels:{
-      padding:14,
+      padding:20,
       boxWidth:22,
       font:{size:11},
       generateLabels(){
@@ -735,8 +757,16 @@ function renderSelected(){
      callbacks:{
       filter(context){return context.parsed.y!==null&&context.parsed.y!==undefined;},
       label(context){
+       const item=graphFeedback[context.dataIndex];
        const value=Number(context.parsed.y);
-       return context.dataset.topicLabel+' — '+context.dataset.mentorName+': '+(Number.isInteger(value)?String(value):value.toFixed(2))+' (actual score)';
+       const mentor=mentorDisplayName(item).replace(/\n/g,' · ');
+       const recording=moduleSectionLabel(
+        item.rec.r.module_name||item.rec.r.module_number,
+        item.rec.r.section,
+        item.rec.key
+       );
+       return context.dataset.topicLabel+' — '+mentor+' — '+recording+': '+
+        (Number.isInteger(value)?String(value):value.toFixed(2))+' (actual score)';
       }
      }
     }
