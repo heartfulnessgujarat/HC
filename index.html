@@ -644,6 +644,8 @@ main#main-content {
 
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwZwp6CgVUqLM9LUWob9FvgiioA3S5sACYHlkOD7RiopRucNaHzP8IsAcKMEARKbunH3A/exec";
+        // Force the embedded report HTML to be fetched again on each portal page load.
+        const HC_REPORT_PAGE_CACHE_BUSTER = Date.now().toString(36);
 
         function extractRoleAndWorkshop() {
             const searchParams = new URLSearchParams(window.location.search);
@@ -1782,7 +1784,7 @@ main#main-content {
                 const frame = document.getElementById('facilitator-mentee-report-frame');
                 const workshopKey = (currentActiveUser && (currentActiveUser.workshop_id || activeWorkshopId) || activeWorkshopId || '').toString().trim().toUpperCase();
                 if (frame && workshopKey) {
-                    const desiredSrc = 'mentee_wise_report.html?workshop_id=' + encodeURIComponent(workshopKey) + '&return_url=' + encodeURIComponent(window.location.href);
+                    const desiredSrc = 'mentee_wise_report.html?workshop_id=' + encodeURIComponent(workshopKey) + '&return_url=' + encodeURIComponent(window.location.href) + '&_hc_reload=' + HC_REPORT_PAGE_CACHE_BUSTER;
                     if (frame.getAttribute('src') !== desiredSrc) frame.setAttribute('src', desiredSrc);
                 }
             }
