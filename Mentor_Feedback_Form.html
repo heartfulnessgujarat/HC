@@ -1112,8 +1112,12 @@ th,td{overflow-wrap:anywhere}
     <div id="custom-alert-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-3 no-print">
         <div class="bg-white rounded-lg shadow-xl max-w-sm w-full p-5 text-center space-y-4">
             <div id="custom-alert-title" class="font-bold text-sm text-indigo-900 hidden"></div>
+            <div id="custom-alert-spinner" class="hidden py-1" aria-live="polite">
+                <div class="h-7 w-7 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin mx-auto"></div>
+                <div class="text-[11px] text-gray-500 mt-2">Please wait...</div>
+            </div>
             <div id="custom-alert-message" class="text-gray-800 text-xs leading-relaxed whitespace-pre-line"></div>
-            <button onclick="closeCustomAlert()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 px-5 rounded-md shadow">
+            <button id="custom-alert-ok-btn" onclick="closeCustomAlert()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 px-5 rounded-md shadow">
                 OK
             </button>
         </div>
@@ -2085,7 +2089,7 @@ th,td{overflow-wrap:anywhere}
                 locked_reason: "mentor_confirmed",
                 email_status: "PENDING"
             };
-            showCustomAlert("Locking the feedback and sending it to the mentee. Please wait for the result.", "Processing");
+            showProcessingAlert("Locking the feedback and sending it to the mentee. Please wait for the result.", "Processing");
             recordRef.update(lockUpdates).then(() => {
                 const payload = {
                     action: "sendMentorFeedbackToMentee",
@@ -2104,14 +2108,12 @@ th,td{overflow-wrap:anywhere}
                     return recordRef.update({ email_status: "SENT", email_client_response: response, email_sent_at: Date.now() });
                 });
             }).then(() => {
-                closeCustomAlert();
-                showCustomAlert("Mentor feedback has been locked and finalised. The feedback email was sent to the selected mentee. The confidential Presentation Related Topics recommendation was not included in the mentee's email.", "Locked & Sent");
+                updateCustomAlertResult("Mentor feedback has been locked and finalised. The feedback email was sent to the selected mentee. The confidential Presentation Related Topics recommendation was not included in the mentee's email.", "Locked & Sent");
                 renderMentorRecordingOptions();
             }).catch(err => {
                 console.error("Finalise/send mentor feedback failed:", err);
                 recordRef.update({ email_status: "FAILED", email_error: err.message || String(err), email_last_attempt_at: Date.now() }).catch(() => {});
-                closeCustomAlert();
-                showCustomAlert("The feedback has been locked, but email delivery was not confirmed. Please check the Apps Script execution log and the email_status field before attempting any resend.\n\nDetails: " + (err.message || err), "Locked – Email Needs Review");
+                updateCustomAlertResult("The feedback has been locked, but email delivery was not confirmed. Please check the Apps Script execution log and the email_status field before attempting any resend.\n\nDetails: " + (err.message || err), "Locked – Email Needs Review");
             });
         }
 
@@ -2482,7 +2484,30 @@ th,td{overflow-wrap:anywhere}
                 titleEl.classList.add("hidden");
             }
             document.getElementById("custom-alert-message").innerText = message;
+            document.getElementById("custom-alert-spinner").classList.add("hidden");
+            document.getElementById("custom-alert-ok-btn").classList.remove("hidden");
             document.getElementById("custom-alert-modal").classList.remove("hidden");
+        }
+
+        // Keep one modal open during finalisation. The acknowledgement button
+        // appears only after the server/email operation has returned a result.
+        function showProcessingAlert(message, title = "Processing") {
+            showCustomAlert(message, title);
+            document.getElementById("custom-alert-spinner").classList.remove("hidden");
+            document.getElementById("custom-alert-ok-btn").classList.add("hidden");
+        }
+
+        function updateCustomAlertResult(message, title = "") {
+            const titleEl = document.getElementById("custom-alert-title");
+            if (title) {
+                titleEl.innerText = title;
+                titleEl.classList.remove("hidden");
+            } else {
+                titleEl.classList.add("hidden");
+            }
+            document.getElementById("custom-alert-message").innerText = message;
+            document.getElementById("custom-alert-spinner").classList.add("hidden");
+            document.getElementById("custom-alert-ok-btn").classList.remove("hidden");
         }
 
         function closeCustomAlert() {
