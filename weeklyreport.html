@@ -428,13 +428,24 @@ th,td{overflow-wrap:anywhere}
             const pCountry = currentProfile.ps_country || "N/A";
 
             infoEl.innerHTML = `
-                <div><strong>Name:</strong> ${pName}</div>
-                <div><strong>Unique ID Number:</strong> ${pId}</div>
-                <div><strong>Mobile Number:</strong> ${pMob}</div>
-                <div><strong>Email Address:</strong> ${pEmail}</div>
-                <div><strong>Centre:</strong> ${pCentre}</div>
-                <div><strong>State / Province:</strong> ${pState}</div>
-                <div><strong>Country:</strong> ${pCountry}</div>
+                <div class="hc-profile-desktop">
+                    <div><strong>Name</strong><span>${pName}</span></div>
+                    <div><strong>Unique ID Number</strong><span>${pId}</span></div>
+                    <div><strong>Mobile Number</strong><span>${pMob}</span></div>
+                    <div><strong>Email Address</strong><span>${pEmail}</span></div>
+                    <div><strong>Centre</strong><span>${pCentre}</span></div>
+                    <div><strong>State / Province</strong><span>${pState}</span></div>
+                    <div><strong>Country</strong><span>${pCountry}</span></div>
+                </div>
+                <div class="hc-profile-mobile">
+                    <div><strong>Name:</strong> ${pName}</div>
+                    <div><strong>Unique ID Number:</strong> ${pId}</div>
+                    <div><strong>Mobile Number:</strong> ${pMob}</div>
+                    <div><strong>Email Address:</strong> ${pEmail}</div>
+                    <div><strong>Centre:</strong> ${pCentre}</div>
+                    <div><strong>State / Province:</strong> ${pState}</div>
+                    <div><strong>Country:</strong> ${pCountry}</div>
+                </div>
             `;
             syncFixedHeaderOffset();
         }
@@ -532,6 +543,26 @@ th,td{overflow-wrap:anywhere}
             });
         }
 
+        // Filter choices against this logged-in mentee's submissions in this workshop.
+        function refreshAvailableWeekOptions(selectedWeek = "") {
+            const selectEl = document.getElementById("f1-week");
+            if (!selectEl) return;
+
+            const submittedWeeks = new Set(
+                Object.values(submissionsStore || {})
+                    .map(record => normalizeDuplicateValue(record && record.week))
+                    .filter(Boolean)
+            );
+
+            const weeks = Array.from({ length: 20 }, (_, i) => "Week" + (i + 1));
+            const availableWeeks = weeks.filter(week =>
+                !submittedWeeks.has(normalizeDuplicateValue(week)) ||
+                normalizeDuplicateValue(week) === normalizeDuplicateValue(selectedWeek)
+            );
+
+            populateSelectOptions(selectEl, availableWeeks, "-- Select Week --", selectedWeek);
+        }
+
         function hydrateSessionUserFromStorage() {
             try {
                 const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
@@ -576,8 +607,7 @@ th,td{overflow-wrap:anywhere}
                 const wsTitle = ws.workshop_name || `Workshop (${workshopId})`;
                 document.getElementById("page-title").innerText = `${wsTitle} | Self Journey Report`;
 
-                const weeks = Array.from({length: 20}, (_, i) => "Week" + (i + 1));
-                populateSelectOptions(document.getElementById("f1-week"), weeks, "-- Select Week --");
+                refreshAvailableWeekOptions();
             }).catch(err => {
                 console.error("Workshop load error:", err);
             });
@@ -847,6 +877,7 @@ th,td{overflow-wrap:anywhere}
             document.getElementById("btn-cancel-edit").classList.add("hidden");
             document.getElementById("btn-save-recording").textContent = "Submit";
             document.getElementById("form-card-heading").innerText = "Submit Self Journey Report";
+            refreshAvailableWeekOptions();
             document.getElementById("f1-week").value = "";
             document.getElementById("f1-reflections-text").value = "";
         }
@@ -862,6 +893,7 @@ th,td{overflow-wrap:anywhere}
             document.getElementById("btn-save-recording").textContent = "Update";
             document.getElementById("form-card-heading").innerText = "Edit Submission";
 
+            refreshAvailableWeekOptions(rec.week || "");
             document.getElementById("f1-week").value = rec.week || "";
             document.getElementById("f1-reflections-text").value = rec.reflections || "";
             
@@ -885,10 +917,11 @@ th,td{overflow-wrap:anywhere}
 
             const ownerKey = sanitizeKey(currentProfile.ps_id || forwardedUserId || participantName);
             activeUserKey = ownerKey;
+
             const statusEl = document.getElementById("form-status");
             const saveBtn = document.getElementById("btn-save-recording");
             saveBtn.disabled = true;
-            statusEl.textContent = editingId ? "Updating..." : "Submitting...";
+            statusEl.textContent = editingId ? "Updating..." : "Checking and submitting...";
             statusEl.classList.remove("hidden");
 
             const existingRecord = editingId ? submissionsStore[editingId] : null;
@@ -897,30 +930,49 @@ th,td{overflow-wrap:anywhere}
                 : ownerKey;
             const basePath = `form_submissions/${safeWorkshopKey}/${FORM_ID}/${writeOwnerKey}`;
             const nowStr = new Date().toLocaleString();
+            const currentEditingId = editingId;
 
-            if (editingId) {
-                const existing = submissionsStore[editingId] || {};
-                const updated = {
-                    ...existing,
-                    participant_id: currentProfile.ps_id || forwardedUserId || existing.participant_id || "",
-                    participant_name: participantName,
-                    week: weekVal,
-                    reflections: reflections,
-                    updated_at: nowStr,
-                    updated_at_ms: Date.now()
-                };
-                db.ref(`${basePath}/${editingId}`).set(updated).then(() => {
-                    saveBtn.disabled = false;
-                    statusEl.classList.add("hidden");
-                    cancelEdit();
-                    loadMySubmissions();
-                    showAlert("Self Journey report updated.");
-                }).catch(err => {
-                    saveBtn.disabled = false;
-                    statusEl.classList.add("hidden");
-                    showAlert("Error updating: " + err.message);
+            // Re-check Firebase immediately before writing to prevent duplicate weeks
+            // when the mentee has another tab open or the dropdown is stale.
+            db.ref(basePath).once("value").then(snapshot => {
+                const currentRecords = snapshot.val() || {};
+                const requestedWeekKey = normalizeDuplicateValue(weekVal);
+
+                const duplicate = Object.keys(currentRecords).some(id => {
+                    if (currentEditingId && id === currentEditingId) return false;
+                    const record = currentRecords[id];
+                    return record && normalizeDuplicateValue(record.week) === requestedWeekKey;
                 });
-            } else {
+
+                if (duplicate) {
+                    const duplicateError = new Error(
+                        `${weekVal} has already been submitted by you. Please select another week.`
+                    );
+                    duplicateError.code = "DUPLICATE_WEEK";
+                    throw duplicateError;
+                }
+
+                if (currentEditingId) {
+                    const existing = submissionsStore[currentEditingId] || {};
+                    const updated = {
+                        ...existing,
+                        participant_id: currentProfile.ps_id || forwardedUserId || existing.participant_id || "",
+                        participant_name: participantName,
+                        week: weekVal,
+                        reflections: reflections,
+                        updated_at: nowStr,
+                        updated_at_ms: Date.now()
+                    };
+
+                    return db.ref(`${basePath}/${currentEditingId}`).set(updated).then(() => {
+                        saveBtn.disabled = false;
+                        statusEl.classList.add("hidden");
+                        cancelEdit();
+                        loadMySubmissions();
+                        showAlert("Self Journey report updated.");
+                    });
+                }
+
                 const newRef = db.ref(basePath).push();
                 const record = {
                     submission_id: newRef.key,
@@ -939,18 +991,26 @@ th,td{overflow-wrap:anywhere}
                     submitted_for_review: false,
                     notification_status: "WAITING_48_HOURS"
                 };
-                newRef.set(record).then(() => {
+
+                return newRef.set(record).then(() => {
                     saveBtn.disabled = false;
                     statusEl.classList.add("hidden");
                     cancelEdit();
                     loadMySubmissions();
-                    showAlert("Self Journey report submitted.\n\nIf you do not click ‘Submit to Mentors for Review’ within 48 hours, this report will automatically be submitted to mentors for review.");
-                }).catch(err => {
-                    saveBtn.disabled = false;
-                    statusEl.classList.add("hidden");
-                    showAlert("Error submitting: " + err.message);
+                    showAlert("Self Journey report submitted.\\n\\nIf you do not click ‘Submit to Mentors for Review’ within 48 hours, this report will automatically be submitted to mentors for review.");
                 });
-            }
+            }).catch(err => {
+                saveBtn.disabled = false;
+                statusEl.classList.add("hidden");
+                if (err && err.code === "DUPLICATE_WEEK") {
+                    refreshAvailableWeekOptions();
+                    document.getElementById("f1-week").value = "";
+                    showAlert(err.message);
+                    return;
+                }
+                console.error("Self Journey report save failed:", err);
+                showAlert((currentEditingId ? "Error updating: " : "Error submitting: ") + (err && err.message ? err.message : "Please try again."));
+            });
         }
 
         function viewSubmission(submissionId) {
@@ -1026,6 +1086,8 @@ th,td{overflow-wrap:anywhere}
                 }).reverse();
 
                 badge.textContent = entries.length;
+                refreshAvailableWeekOptions(editingId && submissionsStore[editingId] ? submissionsStore[editingId].week : "");
+
                 if (entries.length === 0) {
                     tbody.innerHTML = `<tr><td colspan="5" class="py-3 px-2 text-center text-gray-400 italic">No submissions yet.</td></tr>`;
                     return;
@@ -1072,12 +1134,48 @@ th,td{overflow-wrap:anywhere}
 </body>
 </html>
 <style id="hc-form-width-image-final">
-/* Final shared form layout: aligned with the tested Weekly Report width */
-#fixed-top-shell .fixed-inner { width: min(660px, calc(100% - 24px)) !important; max-width: 660px !important; margin-left: auto !important; margin-right: auto !important; }
+/* Shared HC form proportions: wide desktop layout with compact mobile gutters. */
+#fixed-top-shell .fixed-inner {
+    width: 94% !important; max-width: 1600px !important;
+    margin-left: auto !important; margin-right: auto !important;
+    box-sizing: border-box !important;
+}
 #fixed-top-shell { height: auto !important; min-height: 0 !important; }
+#fixed-top-shell .bg-blue-50.border-blue-200 { width: 100% !important; box-sizing: border-box !important; }
 #fixed-banner-wrap, #fixed-app-logo, #app-logo { display: none !important; }
-main#main-content, #main-content { width: min(660px, calc(100% - 24px)) !important; max-width: 660px !important; margin-left: auto !important; margin-right: auto !important; }
-@media (max-width: 600px) {
- #fixed-top-shell .fixed-inner, main#main-content, #main-content { width: calc(100% - 24px) !important; max-width: none !important; }
+main#main-content, #main-content {
+    width: 94% !important; max-width: 1600px !important;
+    margin-left: auto !important; margin-right: auto !important;
+    padding-left: 0 !important; padding-right: 0 !important;
+    box-sizing: border-box !important;
+}
+#fixed-profile-info { flex: 1 1 auto !important; min-width: 0 !important; }
+.hc-profile-desktop { display: none !important; }
+.hc-profile-mobile { display: block !important; }
+@media (min-width: 640px) {
+    .hc-profile-mobile { display: none !important; }
+    .hc-profile-desktop {
+        display: grid !important;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 12px; align-items: start;
+    }
+    .hc-profile-desktop > div { min-width: 0; }
+    .hc-profile-desktop strong {
+        display: block; font-size: 11px; line-height: 1.35;
+        margin-bottom: 3px; white-space: nowrap;
+    }
+    .hc-profile-desktop span {
+        display: block; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere;
+    }
+}
+@media (max-width: 639px) {
+    #fixed-top-shell .fixed-inner, main#main-content, #main-content {
+        width: calc(100% - 24px) !important; max-width: none !important;
+    }
+    #fixed-top-shell .fixed-inner { padding-left: 0 !important; padding-right: 0 !important; }
+    .hc-profile-mobile { font-size: 12px; line-height: 1.5; }
+}
+@media (min-width: 640px) and (max-width: 900px) {
+    .hc-profile-desktop { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 </style>
