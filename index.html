@@ -1504,7 +1504,7 @@ main#main-content {
                             const backButton = document.createElement('button');
                             backButton.type = "button";
                             backButton.className = "mb-3 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700";
-                            backButton.textContent = "← Back to Participant Resources";
+                            backButton.textContent = "← Back to Mentee Resources";
                             backButton.addEventListener('click', function () {
                                 pdfViewer.classList.add('hidden');
                                 resourceList.classList.remove('hidden');
@@ -1779,7 +1779,7 @@ main#main-content {
                 subtitleDisplay.innerHTML = `
                     <div class="text-center">
                         ${assignedMentorHtml}
-                        <div class="text-sm font-bold text-white mt-1">Participant Resources</div>
+                        <div class="text-sm font-bold text-white mt-1">Mentee Resources</div>
                     </div>
                 `;
 
