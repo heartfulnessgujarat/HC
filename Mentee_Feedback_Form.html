@@ -847,7 +847,7 @@ th,td{overflow-wrap:anywhere}
 <tr><td class="p-2 border border-amber-300 text-center font-bold">2</td><td class="p-2 border border-amber-300"><ul class="list-disc pl-4 space-y-1"><li>वे कभी-कभी ऐसे तरीके से बोलते हैं जो LPoC, HC या अन्य संबंधित प्रथाओं के सिद्धांतों के विपरीत होता है।</li><li>जुड़ाव के कुछ क्षण होते हैं, लेकिन वे अक्सर नहीं होते और कभी-कभी उनकी उपस्थिति उनके मूल्यों से असंबद्ध या असंगत लग सकती है।</li></ul></td></tr>
 <tr><td class="p-2 border border-amber-300 text-center font-bold">1</td><td class="p-2 border border-amber-300"><ul class="list-disc pl-4 space-y-1"><li>प्रतिभागियों से जुड़ना चुनौतीपूर्ण होता है।</li><li>वे सक्रिय रूप से सुनने में कठिनाई महसूस करते हैं और अक्सर LPoC तथा HC के सिद्धांतों के विपरीत तरीके से बोलते हैं।</li><li>स्वयं और प्रतिभागियों से उनका जुड़ाव सीमित होता है और उनके शब्दों, कार्यों तथा मूल्यों के बीच संरेखण का स्पष्ट अभाव होता है।</li></ul></td></tr>
 </tbody></table></div>
-</div></div></div><div class="hc-subheading">6a. Curve Point</div><div>
+</div></div></div><div class="hc-question-grid hc-grid-20-80"><div class="hc-question-left"><div class="hc-subheading">6a. Curve Point</div><div>
 <label class="block font-bold text-gray-800 mb-1.5">
                         Select Curve Point for "Walking the Talk" (Presentation)
                     </label>
@@ -873,7 +873,16 @@ th,td{overflow-wrap:anywhere}
 <span class="font-semibold">Curve Point 1</span>
 </label>
 </div>
-</div></div>
+</div>
+<div class="hc-question-right">
+    <div class="hc-subheading">6b. Detailed Feedback in OFNR</div>
+    <div class="border border-gray-200 rounded-lg p-3.5 bg-gray-50/40">
+        <label class="block font-bold text-gray-800 mb-1" for="ofnr-walking-talk">
+            Detail Feedback in OFNR on <strong>"Walking the Talk"</strong> (Presentation)
+        </label>
+        <textarea id="ofnr-walking-talk" rows="6" placeholder="Share your detailed feedback in OFNR on Walking the Talk..." class="w-full p-2.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+    </div>
+</div></div></div>
 <!-- 7. Time Management (Presentation) | Google Forms-style Yes/No matrix -->
 <div class="border border-gray-200 rounded-lg p-3.5 space-y-3">
 <h2 class="font-bold text-sm text-indigo-900 border-b border-gray-100 pb-1.5">
@@ -1810,6 +1819,7 @@ th,td{overflow-wrap:anywhere}
                 const ofnrConcept = document.getElementById("ofnr-concept").value.trim();
 
                 const cpWalkingTalk = getRadioValue("cp_walking_talk");
+                const ofnrWalkingTalk = document.getElementById("ofnr-walking-talk").value.trim();
 
                 const tmCheckFocus = getRadioValue("tm_check_focus");
                 const tmCheckAgreement = getRadioValue("tm_check_agreement");
@@ -1825,6 +1835,7 @@ th,td{overflow-wrap:anywhere}
                 if (!cpConcept) return showCustomAlert("Please select a Curve Point for Concept Clarity.");
                 if (!ofnrConcept) return showCustomAlert("Please enter Detail Feedback in OFNR on Concept Clarity.");
                 if (!cpWalkingTalk) return showCustomAlert("Please select a Curve Point for Walking the Talk.");
+                if (!ofnrWalkingTalk) return showCustomAlert("Please enter Detail Feedback in OFNR on Walking the Talk.");
                 if (!tmCheckFocus || !tmCheckAgreement) {
                     return showCustomAlert("Please select Yes or No for both Time Management checkpoints.");
                 }
@@ -1870,6 +1881,7 @@ th,td{overflow-wrap:anywhere}
                     ofnr_concept: ofnrConcept,
 
                     cp_walking_talk: Number(cpWalkingTalk),
+                    ofnr_walking_talk: ofnrWalkingTalk,
 
                     tm_check_focus: tmCheckFocus,
                     tm_check_agreement: tmCheckAgreement,
@@ -1953,6 +1965,7 @@ th,td{overflow-wrap:anywhere}
             document.getElementById("ofnr-tech-capability").value = "";
             document.getElementById("ofnr-chat").value = "";
             document.getElementById("ofnr-concept").value = "";
+            document.getElementById("ofnr-walking-talk").value = "";
             setRadioValue("tm_check_focus", "");
             setRadioValue("tm_check_agreement", "");
             document.getElementById("ofnr-time-management").value = "";
@@ -1992,6 +2005,7 @@ th,td{overflow-wrap:anywhere}
             document.getElementById("ofnr-concept").value = rec.ofnr_concept || "";
 
             setRadioValue("cp_walking_talk", rec.cp_walking_talk);
+            document.getElementById("ofnr-walking-talk").value = rec.ofnr_walking_talk || "";
 
             setRadioValue("tm_check_focus", rec.tm_check_focus || "");
             setRadioValue("tm_check_agreement", rec.tm_check_agreement || "");
@@ -2272,6 +2286,7 @@ th,td{overflow-wrap:anywhere}
                     <div class="border rounded p-2.5 space-y-1">
                         <div class="font-bold text-indigo-900">6. "Walking the Talk" (Presentation)</div>
                         <div>Self-Evaluation Rating: <strong>Curve Point ${rec.cp_walking_talk ?? "-"}</strong> (out of 5)</div>
+                        <div class="bg-gray-50 p-2 rounded border mt-1 whitespace-pre-line"><strong>OFNR Feedback:</strong>\\n${rec.ofnr_walking_talk || "-"}</div>
                     </div>
 
                     <div class="border rounded p-2.5 space-y-1">
