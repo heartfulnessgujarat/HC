@@ -1401,41 +1401,79 @@ main#main-content {
             });
         }
 
+        // Resource URLs are the source of truth. A label is display text only;
+        // it must never decide whether a resource is available or what it opens.
+        function normalizeResourceUrl(rawUrl) {
+            const value = (rawUrl || "").toString().trim();
+            if (!value) return "";
+
+            try {
+                // Accept common entries such as www.heartfulness.org as well as
+                // fully-qualified URLs. Store/open them consistently as HTTPS.
+                const candidate = value.startsWith("//")
+                    ? "https:" + value
+                    : (/^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : "https://" + value);
+                const parsed = new URL(candidate);
+                if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+                if (!parsed.hostname) return "";
+                return parsed.toString();
+            } catch (e) {
+                console.warn("Invalid resource URL in workshop configuration:", value, e);
+                return "";
+            }
+        }
+
         function appendUserContextToUrl(rawUrl) {
             try {
-                const lowerUrl = (rawUrl || "").toLowerCase();
-                const isParticipantForm =
-                    lowerUrl.includes("various_registration.html") ||
-                    lowerUrl.includes("recordinglink.html") ||
-                    lowerUrl.includes("mentee_feedback_form.html") ||
-                    lowerUrl.includes("weeklyreport.html");
-                const isMentorFeedbackForm =
-                    lowerUrl.includes("mentor_feedback_form.html") ||
-                    lowerUrl.includes("mentor-feedback-form.html");
+                const u = new URL(rawUrl, window.location.href);
+                const pageName = (u.pathname.split("/").pop() || "").toLowerCase();
+                const isParticipantForm = [
+                    "various_registration.html",
+                    "recordinglink.html",
+                    "mentee_feedback_form.html",
+                    "weeklyreport.html"
+                ].includes(pageName);
+                const isMentorFeedbackForm = [
+                    "mentor_feedback_form.html",
+                    "mentor-feedback-form.html"
+                ].includes(pageName);
 
+                // Ordinary websites and other non-form destinations open exactly
+                // as configured; only recognised form pages receive user context.
                 if (!isParticipantForm && !isMentorFeedbackForm) {
-                    return rawUrl;
+                    return u.toString();
                 }
 
-                // The authenticated portal session is authoritative. Do not retain
-                // stale uid/uname/role/wid values embedded in a saved resource URL.
                 if (!currentActiveUser || !currentActiveUser.ps_id) {
                     console.warn("User context was not appended: no authenticated portal user.");
-                    return rawUrl;
+                    return null;
                 }
 
-                const u = new URL(rawUrl, window.location.href);
+                const userWorkshopId = (currentActiveUser.workshop_id || activeWorkshopId || "").toString().trim();
+                const configuredWorkshopId = (u.searchParams.get("wid") || "").trim();
+
+                // A form explicitly configured for another workshop must not be
+                // silently redirected to this user's batch. The administrator
+                // should correct the resource URL in Firebase.
+                if (configuredWorkshopId && userWorkshopId &&
+                    configuredWorkshopId.toLowerCase() !== userWorkshopId.toLowerCase()) {
+                    console.error("Resource workshop mismatch:", {
+                        configuredWorkshopId,
+                        authenticatedWorkshopId: userWorkshopId,
+                        resourceUrl: u.toString()
+                    });
+                    return null;
+                }
+
                 u.searchParams.set("uname", (currentActiveUser.ps_name || "").toString().trim());
                 u.searchParams.set("uid", currentActiveUser.ps_id.toString().trim());
                 u.searchParams.set("role", (currentActiveUser.role || "").toString().trim());
-
-                const wId = (currentActiveUser.workshop_id || activeWorkshopId || "").toString().trim();
-                if (wId) u.searchParams.set("wid", wId);
+                if (userWorkshopId) u.searchParams.set("wid", userWorkshopId);
 
                 return u.toString();
             } catch (e) {
-                console.error("Unable to append authenticated user context to resource URL:", e);
-                return rawUrl;
+                console.error("Unable to prepare resource URL:", e);
+                return null;
             }
         }
 
@@ -1471,14 +1509,23 @@ main#main-content {
                     continue;
                 }
 
-                const linkVal = url ? url.toString().trim() : "";
-                const isLinkValid = linkVal.startsWith('http://') || linkVal.startsWith('https://');
+                const linkVal = normalizeResourceUrl(url);
+                const isLinkValid = !!linkVal;
 
                 const row = document.createElement('div');
                 row.className = "py-2 border-b border-gray-100 last:border-b-0";
 
                 if (isLinkValid) {
                     const finalLink = appendUserContextToUrl(linkVal);
+                    if (!finalLink) {
+                        row.innerHTML = `
+                           <div class="text-amber-700 font-medium text-xs sm:text-sm leading-tight">
+                               ${escapeHtml(label)} <span class="italic text-[10px]">(Unavailable: workshop or login details could not be verified)</span>
+                           </div>
+                        `;
+                        resourceList.appendChild(row);
+                        continue;
+                    }
                     const link = document.createElement('a');
                     link.href = finalLink;
                     link.className = "text-indigo-600 hover:underline font-semibold text-xs sm:text-sm leading-tight";
