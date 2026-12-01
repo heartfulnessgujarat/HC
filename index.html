@@ -1570,6 +1570,52 @@ main#main-content {
             resourcesContainer.appendChild(pdfViewer);
         }
 
+        // Resolve the mentor IDs assigned to this mentee against the already-loaded
+        // participants collection. The assignment field stores comma-separated ps_id values.
+        function getAssignedMentorDisplayHtml(menteeRecord) {
+            const assignedValue = (menteeRecord && menteeRecord.mentee_mentor_assinged != null)
+                ? String(menteeRecord.mentee_mentor_assinged).trim()
+                : "";
+
+            if (!assignedValue) return "";
+
+            const assignedIds = assignedValue
+                .split(",")
+                .map(id => id.trim())
+                .filter(Boolean);
+
+            const escapeHtml = value => String(value == null ? "" : value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+
+            const mentorLines = assignedIds.map((mentorId, index) => {
+                const normalizedId = mentorId.toLowerCase();
+                const mentorEntry = Object.entries(allParticipants || {}).find(([nodeKey, participant]) => {
+                    if (!participant || typeof participant !== "object") return false;
+                    const participantId = String(participant.ps_id || "").trim().toLowerCase();
+                    return participantId === normalizedId ||
+                        String(nodeKey || "").trim().toLowerCase() === normalizedId;
+                });
+
+                const mentor = mentorEntry ? mentorEntry[1] : null;
+                const mentorName = mentor
+                    ? (String(mentor.ps_name || "").trim() || "Name not available")
+                    : "Name not available";
+                const mentorMobile = mentor
+                    ? (String(mentor.ps_mob || "").trim() || "Mobile number not available")
+                    : "Mobile number not available";
+
+                return `<div class="text-center text-xs sm:text-sm font-semibold text-white leading-snug">
+                    Mentor#${index + 1} :- ${escapeHtml(mentorName)} (${escapeHtml(mentorMobile)})
+                </div>`;
+            });
+
+            return mentorLines.join("");
+        }
+
         function renderDashboard() {
             resetInactivityTimer();
             persistActiveSession();
@@ -1729,9 +1775,11 @@ main#main-content {
                 renderTshHub(workshop);
             } else {
                 document.getElementById('workshop-title-display').innerText = workshopName;
+                const assignedMentorHtml = getAssignedMentorDisplayHtml(currentActiveUser);
                 subtitleDisplay.innerHTML = `
                     <div class="text-center">
-                        <div class="text-sm font-bold text-white">Participant Resources</div>
+                        ${assignedMentorHtml}
+                        <div class="text-sm font-bold text-white mt-1">Participant Resources</div>
                     </div>
                 `;
 
