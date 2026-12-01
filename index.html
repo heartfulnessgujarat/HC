@@ -1570,8 +1570,8 @@ main#main-content {
             resourcesContainer.appendChild(pdfViewer);
         }
 
-        // Resolve the mentor IDs assigned to this mentee against the already-loaded
-        // participants collection. The assignment field stores comma-separated ps_id values.
+        // Resolve assigned mentors for a mentee and display them on one line.
+        // mentee_mentor_assinged stores comma-separated mentor ps_id values.
         function getAssignedMentorDisplayHtml(menteeRecord) {
             const assignedValue = (menteeRecord && menteeRecord.mentee_mentor_assinged != null)
                 ? String(menteeRecord.mentee_mentor_assinged).trim()
@@ -1591,7 +1591,7 @@ main#main-content {
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#39;");
 
-            const mentorLines = assignedIds.map((mentorId, index) => {
+            const mentorDetails = assignedIds.map(mentorId => {
                 const normalizedId = mentorId.toLowerCase();
                 const mentorEntry = Object.entries(allParticipants || {}).find(([nodeKey, participant]) => {
                     if (!participant || typeof participant !== "object") return false;
@@ -1608,12 +1608,54 @@ main#main-content {
                     ? (String(mentor.ps_mob || "").trim() || "Mobile number not available")
                     : "Mobile number not available";
 
-                return `<div class="text-center text-xs sm:text-sm font-semibold text-white leading-snug">
-                    Mentor#${index + 1} :- ${escapeHtml(mentorName)} (${escapeHtml(mentorMobile)})
-                </div>`;
+                return `${escapeHtml(mentorName)} (${escapeHtml(mentorMobile)})`;
             });
 
-            return mentorLines.join("");
+            return `<div class="text-center px-2 text-xs sm:text-sm font-semibold text-white leading-snug">
+                Mentors Assigned :- ${mentorDetails.join(" ; ")}
+            </div>`;
+        }
+
+        // Find mentees whose mentee_mentor_assinged field contains this mentor's ps_id.
+        // The result is rendered on one line, with semicolon separators.
+        function getAssignedMenteesDisplayHtml(mentorRecord) {
+            const mentorId = String(mentorRecord && mentorRecord.ps_id || "").trim().toLowerCase();
+            if (!mentorId) return "";
+
+            const escapeHtml = value => String(value == null ? "" : value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+
+            const assignedMentees = Object.values(allParticipants || {}).filter(participant => {
+                if (!participant || typeof participant !== "object") return false;
+                if (isFacilitatorRoleValue(participant.role)) return false;
+
+                const participantRole = String(participant.role || "").trim().toUpperCase();
+                if (participantRole === "T&S" || participantRole === "TRUST & SAFETY") return false;
+                if (!participantBelongsToActiveWorkshop(participant)) return false;
+
+                const assignedValue = String(participant.mentee_mentor_assinged || "");
+                return assignedValue
+                    .split(",")
+                    .map(id => id.trim().toLowerCase())
+                    .filter(Boolean)
+                    .includes(mentorId);
+            });
+
+            if (!assignedMentees.length) return "";
+
+            const menteeDetails = assignedMentees.map(mentee => {
+                const menteeName = String(mentee.ps_name || "").trim() || "Name not available";
+                const menteeMobile = String(mentee.ps_mob || "").trim() || "Mobile number not available";
+                return `${escapeHtml(menteeName)} (${escapeHtml(menteeMobile)})`;
+            });
+
+            return `<div class="text-center px-2 text-xs sm:text-sm font-semibold text-white leading-snug">
+                Mentees Assigned :- ${menteeDetails.join(" ; ")}
+            </div>`;
         }
 
         function renderDashboard() {
@@ -1708,6 +1750,7 @@ main#main-content {
                 subtitleDisplay.innerHTML = `
                     <div>
                         <div class="text-center text-sm font-bold text-white mb-1">Role Assigned: <span class="text-white">${subRole || role}</span></div>
+                        ${getAssignedMenteesDisplayHtml(currentActiveUser)}
                         <div class="text-center px-2 text-sm font-bold text-white">Facilitator / Mentor Resources</div>
                     </div>
                 `;
@@ -1777,10 +1820,8 @@ main#main-content {
                 document.getElementById('workshop-title-display').innerText = workshopName;
                 const assignedMentorHtml = getAssignedMentorDisplayHtml(currentActiveUser);
                 subtitleDisplay.innerHTML = `
-                    <div class="text-center">
-                        ${assignedMentorHtml}
-                        <div class="text-sm font-bold text-white mt-1">Mentee Resources</div>
-                    </div>
+                    ${assignedMentorHtml}
+                    <div class="text-sm font-bold text-white mt-1">Mentee Resources</div>
                 `;
 
                 let accessRules = typeof evaluateWorkshopAccess === 'function' ? evaluateWorkshopAccess(workshop) : { resourcesUnlocked: true };
