@@ -1579,9 +1579,28 @@ main#main-content {
                     link.className = "text-indigo-600 hover:underline font-semibold text-xs sm:text-sm leading-tight";
                     link.textContent = label;
 
-                    // The first participant resource is the Criteria PDF.
-                    // Keep it inside the portal so participants can return with one clear button.
-                    if (i === 1) {
+                    // URL1 is normally the Criteria PDF, but it may also contain
+                    // a Google Drive folder. A folder cannot be rendered in the
+                    // PDF iframe, so route it through the same external-link
+                    // confirmation used by the other external resources.
+                    let isGoogleDriveFolder = false;
+                    try {
+                        const resourceUrl = new URL(finalLink, window.location.href);
+                        isGoogleDriveFolder = /(^|\.)drive\.google\.com$/i.test(resourceUrl.hostname) &&
+                            /\/folders\//i.test(resourceUrl.pathname);
+                    } catch (urlError) {
+                        console.warn("Could not classify first participant resource URL.", urlError);
+                    }
+
+                    if (i === 1 && isGoogleDriveFolder) {
+                        link.addEventListener("click", function (event) {
+                            event.preventDefault();
+                            showExternalResourceConfirmation(finalLink, label);
+                        });
+                        link.removeAttribute("target");
+                        link.removeAttribute("rel");
+                    } else if (i === 1) {
+                        // Preserve the existing in-portal viewer for the Criteria PDF.
                         link.addEventListener('click', function (event) {
                             event.preventDefault();
 
