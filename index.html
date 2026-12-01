@@ -642,6 +642,25 @@ main#main-content {
         </div>
     </div>
 
+    <!-- External Resource Confirmation Modal -->
+    <div id="external-resource-confirm-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-3">
+        <div class="bg-white rounded-xl shadow-xl max-w-sm w-full p-5 text-center text-xs">
+            <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 text-xl">↗</div>
+            <h3 class="text-sm font-bold text-gray-800 mb-2">Opening an External Website</h3>
+            <p id="external-resource-confirm-message" class="text-gray-600 text-xs leading-relaxed mb-4">
+                This resource will open in a new browser tab. After viewing it, please return to the original HC Portal tab to continue.
+            </p>
+            <div class="flex justify-center gap-2">
+                <button type="button" onclick="cancelExternalResourceOpen()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold py-2 px-4 rounded-lg">
+                    Cancel
+                </button>
+                <button type="button" onclick="confirmExternalResourceOpen()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-4 rounded-lg">
+                    Open in New Tab
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Custom Verification Modal (for Update Profile email edit) -->
     <div id="customVerificationModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-3">
         <div class="bg-white rounded-lg p-4 max-w-xs w-full mx-auto shadow-xl text-xs">
@@ -1401,6 +1420,35 @@ main#main-content {
             });
         }
 
+        // Holds the external destination only while the custom confirmation is open.
+        let pendingExternalResourceUrl = "";
+
+        function showExternalResourceConfirmation(url, resourceLabel) {
+            pendingExternalResourceUrl = url;
+            const message = document.getElementById("external-resource-confirm-message");
+            if (message) {
+                const resourceName = (resourceLabel || "This resource").toString().trim();
+                message.textContent = `${resourceName} will open in a new browser tab. After viewing it, please return to the original HC Portal tab to continue.`;
+            }
+            document.getElementById("external-resource-confirm-modal").classList.remove("hidden");
+        }
+
+        function cancelExternalResourceOpen() {
+            pendingExternalResourceUrl = "";
+            document.getElementById("external-resource-confirm-modal").classList.add("hidden");
+        }
+
+        function confirmExternalResourceOpen() {
+            const destination = pendingExternalResourceUrl;
+            cancelExternalResourceOpen();
+
+            if (!destination) return;
+
+            // This runs directly from the user's confirmation-button click,
+            // allowing the browser to treat the new tab as a user-initiated action.
+            window.open(destination, "_blank", "noopener,noreferrer");
+        }
+
         // Resource URLs are the source of truth. A label is display text only;
         // it must never decide whether a resource is available or what it opens.
         function normalizeResourceUrl(rawUrl) {
@@ -1593,10 +1641,39 @@ main#main-content {
                             pdfViewer.scrollIntoView({ behavior: "smooth", block: "start" });
                         });
                     } else {
-                        // Open ordinary resource links in the current portal tab.
-                        // The PDF branch above continues to use the in-page viewer.
-                        link.target = "_self";
-                        link.removeAttribute("rel");
+                        // Internal HC pages/forms stay in the current tab. External
+                        // websites ask for confirmation, then open in a new tab so
+                        // the original HC Portal remains available.
+                        let isInternalHcForm = false;
+                        let isExternalWebsite = false;
+                        try {
+                            const destinationUrl = new URL(finalLink, window.location.href);
+                            const destinationPage = (destinationUrl.pathname.split("/").pop() || "").toLowerCase();
+                            const hcFormPages = [
+                                "various_registration.html",
+                                "recordinglink.html",
+                                "mentee_feedback_form.html",
+                                "weeklyreport.html",
+                                "mentor_feedback_form.html",
+                                "mentor-feedback-form.html"
+                            ];
+                            isInternalHcForm = hcFormPages.includes(destinationPage);
+                            isExternalWebsite = destinationUrl.origin !== window.location.origin && !isInternalHcForm;
+                        } catch (urlError) {
+                            console.warn("Could not classify resource destination; opening it in the current tab.", urlError);
+                        }
+
+                        if (isExternalWebsite) {
+                            link.addEventListener("click", function (event) {
+                                event.preventDefault();
+                                showExternalResourceConfirmation(finalLink, label);
+                            });
+                            link.removeAttribute("target");
+                            link.removeAttribute("rel");
+                        } else {
+                            link.target = "_self";
+                            link.removeAttribute("rel");
+                        }
                     }
 
                     const linkWrap = document.createElement('div');
