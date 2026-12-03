@@ -1060,7 +1060,7 @@ main#main-content > div.flex.gap-2 {
                 <button type="button" id="btn-submit-form" onclick="handleFormSubmit()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-lg shadow transition text-sm">
                     Submit Mentor Feedback
                 </button>
-                <p class="text-[10px] text-gray-500 text-center">Submit saves your feedback as a draft. You can View, Edit, or Delete it from Submissions. It is sent to the mentee only after you choose “Lock &amp; Submit for Mentee Review” and confirm.</p>
+                <p class="text-[10px] text-gray-500 text-center">Submit saves your feedback as a draft. You can View, Edit, or Delete it from Submissions. If you do not finalise it manually, it will be automatically locked, finalised, and sent to the mentee 24 hours after the draft was last saved.</p>
             </div>
         </div>
 
@@ -1072,7 +1072,7 @@ main#main-content > div.flex.gap-2 {
                 <div>
                     <h2 class="text-sm sm:text-base font-bold text-gray-800" id="records-panel-title">Your Submissions</h2>
                     <p class="text-[11px] text-gray-500" id="records-panel-subtitle">
-                        Drafts remain editable until you explicitly confirm “Lock &amp; Submit for Mentee Review”. Once locked, they cannot be edited or deleted.
+                        Drafts remain editable until you confirm “Lock &amp; Submit for Mentee Review”. If not finalised manually, a draft will be automatically locked, finalised, and sent to the mentee 24 hours after it was last saved.
                     </p>
                 </div>
 
@@ -2002,8 +2002,8 @@ main#main-content > div.flex.gap-2 {
                 resetFormFields();
                 switchTab("records");
                 showCustomAlert(
-                    wasEditing ? "Your draft mentor feedback has been updated." :
-                    "Your mentor feedback has been saved as a draft. You can View, Edit, or Delete it from Submissions. It will be sent to the mentee only after you select “Lock & Submit for Mentee Review” and confirm.",
+                    wasEditing ? "Your draft mentor feedback has been updated. The 24-hour auto-finalisation window now starts from this save." :
+                    "Your mentor feedback has been saved as a draft. You can View, Edit, or Delete it from Submissions. If you do not finalise it manually, it will be automatically locked, finalised, and sent to the mentee 24 hours after the draft was last saved.",
                     "Draft Saved"
                 );
             }).catch(err => {
@@ -2078,7 +2078,7 @@ main#main-content > div.flex.gap-2 {
                 "Lock & Submit for Mentee Review?",
                 "Are you sure you want to lock and submit this mentor feedback?\n\n" +
                 "Once you select Yes, you will NOT be able to edit or delete this feedback. The feedback email will be sent to the selected mentee. The confidential Presentation Related Topics recommendation will NOT be included in the mentee's email.\n\n" +
-                "Please confirm only when you have reviewed the saved response.",
+                "Please confirm only when you have reviewed the saved response. If you do not finalise this draft manually, it will be automatically locked, finalised, and sent to the mentee 24 hours after the draft was last saved.",
                 () => finaliseAndSendMentorFeedback(recId)
             );
         }
@@ -2187,8 +2187,10 @@ main#main-content > div.flex.gap-2 {
             container.innerHTML = "";
             list.forEach(rec => {
                 const locked = isRecordLocked(rec);
-                const dateText = rec.created_at ? new Date(Number(rec.created_at)).toLocaleString() : "";
-                const statusText = locked ? "Locked & Finalised" : "Draft — Not yet sent";
+                const lastDraftSavedAt = Number(rec.draft_saved_at || rec.updated_at || rec.created_at || 0);
+                const dateText = lastDraftSavedAt ? new Date(lastDraftSavedAt).toLocaleString() : "";
+                const autoFinalised = (rec.locked_reason || "").toString() === "auto_24_hours";
+                const statusText = locked ? (autoFinalised ? "Auto-finalised after 24 hours" : "Locked & Finalised") : "Draft — Not yet sent";
                 const statusStyle = locked ? "bg-green-100 text-green-800 border-green-300" : "bg-amber-100 text-amber-800 border-amber-300";
                 let buttons = `<button onclick="openViewModal('${rec.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded text-[11px]">View</button>`;
                 if (locked) {
@@ -2228,7 +2230,7 @@ main#main-content > div.flex.gap-2 {
                             <p class="text-[11px] text-gray-600">Batch: <strong>${rec.workshop_id || activeWorkshopId}</strong></p>
                         </div>
                         <div class="text-right text-[11px]">
-                            <div>Status: <strong>${locked ? "Locked & Finalised" : "Draft (Editable — Not Sent)"}</strong></div>
+                            <div>Status: <strong>${locked ? ((rec.locked_reason || "").toString() === "auto_24_hours" ? "Auto-finalised after 24 hours" : "Locked & Finalised") : "Draft (Editable — Not Sent)"}</strong></div>
                             <div>Submitted: ${rec.created_at ? new Date(rec.created_at).toLocaleString() : ""}</div>
                         </div>
                     </div>
