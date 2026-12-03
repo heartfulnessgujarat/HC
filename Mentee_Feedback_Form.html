@@ -937,7 +937,7 @@ th,td{overflow-wrap:anywhere}
 <div>
 <h2 class="text-sm sm:text-base font-bold text-gray-800" id="records-panel-title">Your Submitted Evaluations</h2>
 <p class="text-[11px] text-gray-500" id="records-panel-subtitle">
-                        Submissions remain editable for 1 day (24 hours) unless you click "Lock &amp; Submit for Mentors to Review".
+                        Submissions remain editable for 24 hours unless you click "Lock &amp; Submit for Mentors to Review".
                     </p>
 </div>
 <!-- Mentor Filter by Mentee -->
@@ -1008,7 +1008,7 @@ th,td{overflow-wrap:anywhere}
     </footer>
 <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwZwp6CgVUqLM9LUWob9FvgiioA3S5sACYHlkOD7RiopRucNaHzP8IsAcKMEARKbunH3A/exec";
-        const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+        const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
         const SESSION_STORAGE_KEY = "hc_portal_active_session";
 
         const firebaseConfig = {
@@ -1469,14 +1469,14 @@ th,td{overflow-wrap:anywhere}
                 document.getElementById("tab-btn-form").classList.add("hidden");
                 document.getElementById("records-panel-title").innerText = "Mentee Self-Evaluations (Mentor Review)";
                 document.getElementById("records-panel-subtitle").innerText =
-                    "You can view all evaluations. Print & Download unlock automatically once a mentee locks their evaluation (or after 1 day).";
+                    "You can view all evaluations. Print & Download unlock automatically once a mentee locks their evaluation (or after 24 hours).";
                 document.getElementById("mentor-filter-wrap").classList.remove("hidden");
                 switchTab("records");
             } else {
                 document.getElementById("tab-btn-form").classList.remove("hidden");
                 document.getElementById("records-panel-title").innerText = "Your Submitted Evaluations";
                 document.getElementById("records-panel-subtitle").innerText =
-                    "You have 1 day (24 hours) after submission to Edit or Delete, unless you click 'Lock & Submit for Mentors to Review'.";
+                    "You have 24 hours after submission to Edit or Delete, unless you click 'Lock & Submit for Mentors to Review'.";
                 document.getElementById("mentor-filter-wrap").classList.add("hidden");
             }
         }
@@ -1674,7 +1674,8 @@ th,td{overflow-wrap:anywhere}
         function isRecordLocked(rec) {
             if (!rec) return false;
             if (rec.status === "locked" || rec.is_locked === true) return true;
-            const deadline = Number(rec.lock_deadline || 0);
+            const createdAt = Number(rec.created_at || rec.created_at_ms || 0);
+            const deadline = createdAt > 0 ? createdAt + TWENTY_FOUR_HOURS_MS : Number(rec.lock_deadline || 0);
             return deadline > 0 && Date.now() >= deadline;
         }
 
@@ -1684,15 +1685,27 @@ th,td{overflow-wrap:anywhere}
             Object.keys(workshopSubmissions).forEach(recId => {
                 const rec = workshopSubmissions[recId];
                 if (!rec) return;
-                const deadline = Number(rec.lock_deadline || 0);
+                const createdAt = Number(rec.created_at || rec.created_at_ms || 0);
+                const deadline = createdAt > 0 ? createdAt + TWENTY_FOUR_HOURS_MS : Number(rec.lock_deadline || 0);
                 const expired = deadline > 0 && now >= deadline;
 
+                if (createdAt > 0 && Number(rec.lock_deadline || 0) !== deadline && rec.status !== "locked") {
+                    db.ref(menteeFeedbackRecordPath(recId, rec)).update({ lock_deadline: deadline });
+                }
+
                 if (expired && rec.status !== "locked") {
+                    const createdAt = Number(rec.created_at || rec.created_at_ms || 0);
                     const updates = {
                         status: "locked",
                         is_locked: true,
                         locked_at: now,
-                        locked_reason: "auto_24h_expired"
+                        lock_deadline: createdAt > 0 ? createdAt + TWENTY_FOUR_HOURS_MS : deadline,
+                        locked_reason: "auto_24h_expired",
+                        submitted_for_review: true,
+                        review_status: "SUBMITTED",
+                        feedback_status: "SUBMITTED_FOR_MENTOR_REVIEW",
+                        submitted_for_review_at: now,
+                        submission_source: "AUTO_24_HOURS"
                     };
                     db.ref(menteeFeedbackRecordPath(recId, rec)).update(updates).then(() => {
                         if (!rec.mentor_notified) {
@@ -1740,11 +1753,7 @@ th,td{overflow-wrap:anywhere}
 
         function triggerLockEmailNotifications(recId, rec) {
             const wsKey = activeWorkshopId.toUpperCase();
-            db.ref(menteeFeedbackRecordPath(recId, rec)).update({
-                mentor_notified: true,
-                notified_at: Date.now()
-            });
-
+            const recordRef = db.ref(menteeFeedbackRecordPath(recId, rec));
             const mentorEmails = getBatchMentorEmails();
             const menteeEmail = (rec.mentee_email || getMenteeEmailById(rec.mentee_id, rec.mentee_name) || "").trim();
             const workshopObj = findWorkshopEntry(allWorkshops, activeWorkshopId) || {};
@@ -1771,8 +1780,32 @@ th,td{overflow-wrap:anywhere}
                 body: JSON.stringify(payload)
             })
             .then(r => r.json())
-            .then(res => console.log("Self-eval lock notification response:", res))
-            .catch(err => console.error("Error sending self-eval notification emails:", err));
+            .then(res => {
+                console.log("Self-eval lock notification response:", res);
+                if (res && (res.status === "Success" ||
+                    (res.status === "Skipped" && res.duplicate === true &&
+                     /already been sent/i.test(res.message || "")))) {
+                    return recordRef.update({
+                        mentor_notified: true,
+                        notified_at: Date.now(),
+                        notification_status: "SENT",
+                        notification_error: null
+                    });
+                }
+                return recordRef.update({
+                    notification_status: "FAILED",
+                    notification_error: (res && res.message) || "Notification was not confirmed.",
+                    notification_last_attempt_at: Date.now()
+                });
+            })
+            .catch(err => {
+                console.error("Error sending self-eval notification emails:", err);
+                recordRef.update({
+                    notification_status: "FAILED",
+                    notification_error: err.message || String(err),
+                    notification_last_attempt_at: Date.now()
+                }).catch(() => {});
+            });
         }
 
         function getRadioValue(name) {
@@ -1905,7 +1938,7 @@ th,td{overflow-wrap:anywhere}
                         cancelEditMode();
                         resetFormFields();
                         showCustomAlert(
-                            "Your draft self-evaluation has been updated!\n\nReminder: You can still Edit or Delete it until the 1-day window ends, or click 'Lock & Submit for Mentors to Review' whenever you are ready.",
+                            "Your draft self-evaluation has been updated!\n\nReminder: You can still Edit or Delete it until the 24-hour window ends, or click 'Lock & Submit for Mentors to Review' whenever you are ready.",
                             "Draft Updated"
                         );
                         switchTab("records");
@@ -1918,7 +1951,7 @@ th,td{overflow-wrap:anywhere}
                     const newRef = baseRef.push();
                     recordPayload.record_id = newRef.key;
                     recordPayload.created_at = now;
-                    recordPayload.lock_deadline = now + ONE_DAY_MS;
+                    recordPayload.lock_deadline = now + TWENTY_FOUR_HOURS_MS;
                     recordPayload.status = "draft";
                     recordPayload.is_locked = false;
                     recordPayload.mentor_notified = false;
@@ -1930,10 +1963,10 @@ th,td{overflow-wrap:anywhere}
                         showCustomAlert(
                             "Your Self-Evaluation Feedback has been saved!\n\n" +
                             "IMPORTANT NOTICE:\n" +
-                            "• You have 1 day (24 hours) to Edit or Delete this response.\n" +
+                            "• You have 24 hours to Edit or Delete this response.\n" +
                             "• Once you are ready, click 'Lock & Submit for Mentors to Review' on your submission.\n" +
-                            "• If you do not click that button within 1 day, it will automatically be locked after 24 hours and an email notification will be sent to all mentors (with a confirmation email to you).",
-                            "Submission Saved (1-Day Edit Window)"
+                            "• If you do not click that button within 24 hours, it will automatically be locked and submitted for mentor review. Email notifications will be sent to your allocated mentors, with a confirmation email to you.",
+                            "Submission Saved (24-Hour Edit Window)"
                         );
                         switchTab("records");
                     }).catch(err => {
@@ -2045,7 +2078,7 @@ th,td{overflow-wrap:anywhere}
                 "Lock & Submit for Mentors to Review?",
                 "Are you sure you want to lock and submit this evaluation?\n\n" +
                 "⚠️ WARNING: Once you click 'Yes', you will NOT be able to edit or delete this evaluation anymore. " +
-                "An email notification will immediately be sent to all mentors (and a confirmation email to you), and Print/Download will be enabled.",
+                "Email notifications will immediately be sent to your allocated mentors (and a confirmation email to you), and Print/Download will be enabled.",
                 () => {
                     const now = Date.now();
                     const wsKey = activeWorkshopId.toUpperCase();
@@ -2159,12 +2192,16 @@ th,td{overflow-wrap:anywhere}
             container.innerHTML = "";
             list.forEach(rec => {
                 const locked = isRecordLocked(rec);
-                const deadlineStr = rec.lock_deadline ? new Date(rec.lock_deadline).toLocaleString() : "";
+                const createdAtForDeadline = Number(rec.created_at || rec.created_at_ms || 0);
+                const effectiveDeadline = createdAtForDeadline > 0
+                    ? createdAtForDeadline + TWENTY_FOUR_HOURS_MS
+                    : Number(rec.lock_deadline || 0);
+                const deadlineStr = effectiveDeadline ? new Date(effectiveDeadline).toLocaleString() : "";
                 const submittedStr = rec.created_at ? new Date(rec.created_at).toLocaleString() : "";
 
                 const statusBadge = locked
-                    ? `<span class="bg-green-100 text-green-800 border border-green-300 text-[10px] font-bold px-2 py-0.5 rounded-full">✓ Locked &amp; Finalized</span>`
-                    : `<span class="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full">Draft (Auto-locks: ${deadlineStr})</span>`;
+                    ? `<span class="bg-green-100 text-green-800 border border-green-300 text-[10px] font-bold px-2 py-0.5 rounded-full">✓ ${rec.locked_reason === "auto_24h_expired" ? "Auto-locked after 24 hours" : "Locked &amp; Finalized"}</span>`
+                    : `<span class="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full">Draft (Auto-locks after 24 hours: ${deadlineStr})</span>`;
 
                 let actionButtonsHtml = `
                     <button onclick="openViewModal('${rec.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded text-[11px] transition">
