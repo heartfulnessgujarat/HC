@@ -637,7 +637,7 @@ function closeGraphView(){
 function renderSelected(){
  const p=participants[selectedKey];if(!p)return;
  const pid=idFor(p,selectedKey),pname=nameFor(p,selectedKey);
- $('menteeName').textContent=pname;$('menteeMeta').textContent='Participant ID: '+pid+' · Firebase participant key: '+selectedKey;
+ $('menteeName').textContent=pname;$('menteeMeta').textContent='Mentee ID: '+pid;
  $('report').hidden=false;
  const recs=flatten(recordingRoot,false).filter(x=>matchMentee(x.r,x.owner,selectedKey)).filter(x=>submitted(x.r));
  const self=flatten(selfRoot,false).concat(flatten(selfLegacyRoot,true)).filter(x=>matchMentee(x.r,x.owner,selectedKey));
