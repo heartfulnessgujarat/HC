@@ -1221,6 +1221,9 @@ main#main-content > div.flex.gap-2 {
         let isMentorViewer = false;
         let workshopSubmissions = {};
         let recordingSubmissions = {};
+        // Saved drafts reserve feedback slots; deleting an unlocked draft releases its slot.
+        let mentorFeedbackSlotsByRecording = {};
+        let feedbackSlotsListenerStarted = false;
         let selectedRecordingSubmissionId = "";
         let editingRecordId = null;
         let submissionsListenerStarted = false;
@@ -1669,6 +1672,78 @@ main#main-content > div.flex.gap-2 {
             return `${MENTOR_FEEDBACK_NODE}/${activeWorkshopId.toString().trim().toUpperCase()}/mentor_feedback`;
         }
 
+        function mentorFeedbackSlotsPath() {
+            return `${mentorFeedbackPath()}/_feedback_slots`;
+        }
+
+        function mentorFeedbackSlotMentorKey(mentorId = currentUser.ps_id || "") {
+            return (mentorId || "").toString().trim().toUpperCase()
+                .replace(/[.#$\[\]\/]/g, "_").replace(/\s+/g, "_");
+        }
+
+        function countMentorFeedbackSlots(slots) {
+            return Object.values(slots || {}).filter(slot =>
+                slot && typeof slot === "object" && (slot.mentor_id || "").toString().trim()
+            ).length;
+        }
+
+        function reserveMentorFeedbackSlot(recordingId, recordId) {
+            const mentorId = (currentUser.ps_id || "").toString().trim();
+            const mentorKey = mentorFeedbackSlotMentorKey(mentorId);
+            const targetRecordingId = (recordingId || "").toString().trim();
+            if (!db || !mentorId || !mentorKey || !targetRecordingId || !recordId) {
+                return Promise.reject(new Error("Could not identify the Mentor or recording for slot reservation."));
+            }
+
+            let reservationError = "";
+            let createdNewSlot = false;
+            const slotRef = db.ref(`${mentorFeedbackSlotsPath()}/${targetRecordingId}`);
+            return slotRef.transaction(current => {
+                const slots = current && typeof current === "object" ? {...current} : {};
+                const ownSlot = slots[mentorKey];
+
+                if (ownSlot && ownSlot.record_id === recordId) return slots;
+                if (ownSlot) {
+                    reservationError = "You already have a feedback draft or submission for this recording.";
+                    return;
+                }
+                if (countMentorFeedbackSlots(slots) >= 2) {
+                    reservationError = "Two mentors have already reserved feedback slots for this recording link. No further feedback can be saved.";
+                    return;
+                }
+
+                slots[mentorKey] = {
+                    mentor_id: mentorId,
+                    record_id: recordId,
+                    status: "DRAFT",
+                    reserved_at: Date.now()
+                };
+                createdNewSlot = true;
+                return slots;
+            }, undefined, false).then(result => {
+                if (!result.committed) {
+                    throw new Error(reservationError || "A feedback slot could not be reserved. Please refresh and try again.");
+                }
+                return {createdNewSlot};
+            });
+        }
+
+        function releaseMentorFeedbackSlot(recordingId, recordId, mentorId) {
+            const targetRecordingId = (recordingId || "").toString().trim();
+            const mentorKey = mentorFeedbackSlotMentorKey(mentorId || "");
+            if (!db || !targetRecordingId || !recordId || !mentorKey) return Promise.resolve(false);
+
+            const slotRef = db.ref(`${mentorFeedbackSlotsPath()}/${targetRecordingId}`);
+            return slotRef.transaction(current => {
+                if (!current || typeof current !== "object") return current;
+                const slots = {...current};
+                const slot = slots[mentorKey];
+                if (!slot || slot.record_id !== recordId) return slots;
+                delete slots[mentorKey];
+                return Object.keys(slots).length ? slots : null;
+            }, undefined, false).then(result => result.committed);
+        }
+
         function mentorFeedbackOwnerKey() {
             return (currentUser.ps_id || currentUser.ps_name || "unknown").toString().trim()
                 .replace(/[.#$\[\]\/]/g, "_").replace(/\s+/g, "_");
@@ -1689,6 +1764,7 @@ main#main-content > div.flex.gap-2 {
                 if (record && typeof record === "object") merged[recordId] = { ...record, _firebase_legacy: true, _firebase_owner_key: "" };
             });
             Object.keys(newRoot || {}).forEach(ownerKey => {
+                if (ownerKey === "_feedback_slots") return;
                 const ownerRecords = newRoot[ownerKey] || {};
                 Object.keys(ownerRecords).forEach(recordId => {
                     const record = ownerRecords[recordId];
@@ -1723,6 +1799,14 @@ main#main-content > div.flex.gap-2 {
                 legacyRoot = snap.val() || {};
                 mergeMentorFeedbackRoots(newRoot, legacyRoot);
             });
+
+            if (!feedbackSlotsListenerStarted) {
+                feedbackSlotsListenerStarted = true;
+                db.ref(mentorFeedbackSlotsPath()).on("value", snap => {
+                    mentorFeedbackSlotsByRecording = snap.val() || {};
+                    renderMentorRecordingOptions();
+                }, err => console.error("Mentor feedback slot listener error:", err));
+            }
         }
 
         function isRecordLocked(rec) {
@@ -1879,12 +1963,16 @@ main#main-content > div.flex.gap-2 {
                 .sort((a,b) => Number(b.created_at_ms || b.created_at || 0) - Number(a.created_at_ms || a.created_at || 0))
                 .forEach(r => {
                     const prior = mentorFeedbackForRecording(r.id, editingRecordId || "");
+                    const slotCount = countMentorFeedbackSlots(mentorFeedbackSlotsByRecording[r.id]);
+                    const limitReached = slotCount >= 2;
                     const option = document.createElement("option");
                     option.value = r.id;
                     option.textContent = `${r.recording_date || "Date unavailable"} | ${r.module_name || "Module"} | ${r.section || "Section"} | ${r.participant_name || r.ps_name || "Participant"}` +
-                        (prior ? (isRecordLocked(prior) ? " — Mentor feedback finalised" : " — Draft exists; edit from Submissions") : "");
-                    if (prior) option.disabled = true;
-                    if (prior && prior.id === editingRecordId) option.disabled = false;
+                        (limitReached
+                            ? " — Two mentors have already given their feedback for this recording link, hence this recording link is disabled"
+                            : (prior ? (isRecordLocked(prior) ? " — Mentor feedback finalised" : " — Draft exists; edit from Submissions") : ""));
+                    if (limitReached || prior) option.disabled = true;
+                    if (prior && prior.id === editingRecordId && !limitReached) option.disabled = false;
                     select.appendChild(option);
                 });
             if (keep && recordingSubmissions[keep]) { select.value = keep; selectedRecordingSubmissionId = keep; }
@@ -1914,8 +2002,13 @@ main#main-content > div.flex.gap-2 {
                 `<div><b>Recording:</b> ${(r.recording_link || r.link) ? `<a class="text-indigo-700 underline break-all" href="${escapeHtml(r.recording_link || r.link)}" target="_blank" rel="noopener">Open recording</a>` : "N/A"}</div>`;
             details.classList.remove("hidden");
             const prior = mentorFeedbackForRecording(selectedRecordingSubmissionId, editingRecordId || "");
-            status.className = "text-[11px] font-semibold rounded p-2 " + (prior ? "bg-amber-50 text-amber-800" : "bg-green-50 text-green-800");
-            status.textContent = prior ? (isRecordLocked(prior) ? "You have already finalised mentor feedback for this recording. Other mentors may still review it." : "A draft exists for this recording. Continue editing it from Submissions.") : "This recording is available for your mentor feedback.";
+            const slotCount = countMentorFeedbackSlots(mentorFeedbackSlotsByRecording[selectedRecordingSubmissionId]);
+            const limitReached = slotCount >= 2;
+            status.className = "text-[11px] font-semibold rounded p-2 " +
+                (limitReached ? "bg-red-50 text-red-800" : (prior ? "bg-amber-50 text-amber-800" : "bg-green-50 text-green-800"));
+            status.textContent = limitReached
+                ? "Two mentors have already given their feedback for this recording link, hence this recording link is disabled."
+                : (prior ? (isRecordLocked(prior) ? "You have already finalised mentor feedback for this recording. Other mentors may still review it." : "A draft exists for this recording. Continue editing it from Submissions.") : "This recording is available for your mentor feedback.");
             status.classList.remove("hidden");
             const menteeSelect = document.getElementById("mentor-mentee-select");
             if (menteeSelect && mentee) {
@@ -1994,24 +2087,44 @@ main#main-content > div.flex.gap-2 {
                 draft_saved_at: now
             };
             const recordRef = db.ref(mentorFeedbackRecordPath(recordId, existing));
-            const writePromise = editingRecordId ? recordRef.update(record) : recordRef.set(record);
+            record.feedback_limit_version = 1;
+            record.feedback_slot_reserved = true;
 
-            writePromise.then(() => {
-                btn.disabled = false;
-                cancelEditMode(false);
-                resetFormFields();
-                switchTab("records");
-                showCustomAlert(
-                    wasEditing ? "Your draft mentor feedback has been updated. The 24-hour auto-finalisation window now starts from this save." :
-                    "Your mentor feedback has been saved as a draft. You can View, Edit, or Delete it from Submissions. If you do not finalise it manually, it will be automatically locked, finalised, and sent to the mentee 24 hours after the draft was last saved.",
-                    "Draft Saved"
-                );
-            }).catch(err => {
-                btn.disabled = false;
-                btn.innerText = editingRecordId ? "Update Draft Mentor Feedback" : "Submit Mentor Feedback";
-                console.error("Mentor feedback draft save failed:", err);
-                showCustomAlert("Could not save the mentor feedback draft: " + (err.message || err));
-            });
+            reserveMentorFeedbackSlot(formData.recording_submission_id, recordId)
+                .then(reservation => {
+                    const writePromise = editingRecordId ? recordRef.update(record) : recordRef.set(record);
+                    return writePromise.then(() => {
+                        const oldRecordingId = (existing.recording_submission_id || "").toString().trim();
+                        const newRecordingId = (formData.recording_submission_id || "").toString().trim();
+                        if (wasEditing && oldRecordingId && oldRecordingId !== newRecordingId) {
+                            return releaseMentorFeedbackSlot(oldRecordingId, recordId, existing.mentor_id || currentUser.ps_id);
+                        }
+                        return true;
+                    }).catch(err => {
+                        if (!wasEditing && reservation.createdNewSlot) {
+                            return releaseMentorFeedbackSlot(formData.recording_submission_id, recordId, currentUser.ps_id)
+                                .catch(() => false)
+                                .then(() => { throw err; });
+                        }
+                        throw err;
+                    });
+                })
+                .then(() => {
+                    btn.disabled = false;
+                    cancelEditMode(false);
+                    resetFormFields();
+                    switchTab("records");
+                    showCustomAlert(
+                        wasEditing ? "Your draft mentor feedback has been updated. The 24-hour auto-finalisation window now starts from this save." :
+                        "Your mentor feedback has been saved as a draft. You can View, Edit, or Delete it from Submissions. This draft reserves one of the two Mentor feedback slots. If you do not finalise it manually, it will be automatically locked, finalised, and sent to the mentee 24 hours after the draft was last saved.",
+                        "Draft Saved"
+                    );
+                }).catch(err => {
+                    btn.disabled = false;
+                    btn.innerText = editingRecordId ? "Update Draft Mentor Feedback" : "Submit Mentor Feedback";
+                    console.error("Mentor feedback draft save failed:", err);
+                    showCustomAlert("Could not save the mentor feedback draft: " + (err.message || err));
+                });
         }
 
         function resetFormFields() {
@@ -2136,10 +2249,13 @@ main#main-content > div.flex.gap-2 {
             openConfirmModal(
                 "Delete Draft Mentor Feedback?",
                 "Are you sure you want to permanently delete this draft? This action cannot be undone.",
-                () => db.ref(mentorFeedbackRecordPath(recId, rec)).remove().then(() => {
+                () => db.ref(mentorFeedbackRecordPath(recId, rec)).remove().then(() =>
+                    releaseMentorFeedbackSlot(rec.recording_submission_id, recId, rec.mentor_id || currentUser.ps_id)
+                ).then(() => {
                     if (editingRecordId === recId) cancelEditMode();
-                    showCustomAlert("Draft mentor feedback deleted.");
-                }).catch(err => showCustomAlert("Failed to delete draft: " + err.message))
+                    showCustomAlert("Draft mentor feedback deleted. Its reserved feedback slot is now available to another Mentor.");
+                    renderMentorRecordingOptions();
+                }).catch(err => showCustomAlert("Draft deletion or slot release failed: " + err.message))
             );
         }
 
