@@ -375,7 +375,19 @@ function recordName(r){return String(r.participant_name||r.mentee_name||r.ps_nam
 function dateVal(r){let x=r.created_at_ms||r.created_at||r.updated_at_ms||r.updated_at||r.submitted_at||r.timestamp||r.date||'';if(typeof x==='number'||/^\d{10,13}$/.test(String(x))){let n=Number(x);if(n<1e12)n*=1000;const d=new Date(n);return isNaN(d)?String(x):d.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});}return String(x||'Not recorded');}
 function submitted(r){let st=String(r.review_status||r.status||'').toUpperCase();return r.submitted_for_review===true||['SUBMITTED','FINALIZED','LOCKED','COMPLETED'].includes(st);}
 function statusHtml(r){if(submitted(r))return '<span class="state done">Submitted</span>';let st=String(r.status||'').toUpperCase();if(st.includes('DRAFT')||st==='SAVED')return '<span class="state draft">Draft / Saved</span>';return '<span class="state pending">Not submitted / Pending</span>';}
-function matchMentee(r,owner,key){const p=participants[key]||{},rid=norm(recordParticipantId(r,owner)),pid=norm(idFor(p,key)),pkey=norm(key),ownerKey=norm(owner);if(rid&&(rid===pid||rid===pkey||rid===ownerKey))return true;const rn=norm(recordName(r)),pn=norm(nameFor(p,key));return !!rn&&rn===pn;}
+function matchMentee(r,owner,key){
+ const p=participants[key]||{},pid=norm(idFor(p,key)),pkey=norm(key);
+ // Use an ID stored on the record first. Do not compare the record's
+ // fallback owner value with itself: that made every record match.
+ const recordId=norm(r.participant_id||r.mentee_id||r.ps_id||r.user_key||'');
+ if(recordId)return recordId===pid||recordId===pkey;
+ // Some records are stored directly under the mentee's Firebase key/ID.
+ const ownerKey=norm(owner);
+ if(ownerKey&&(ownerKey===pid||ownerKey===pkey))return true;
+ // Do not use a name-only match for report access: names are not unique.
+ // Unidentifiable legacy records are excluded rather than shown to the wrong mentee.
+ return false;
+}
 function flatten(root,legacy){const out=[];Object.entries(obj(root)).forEach(([owner,val])=>{if(!val||typeof val!=='object')return;if(legacy){out.push({key:owner,owner:recordParticipantId(val,owner),r:val});}else{Object.entries(val).forEach(([rid,r])=>{if(r&&typeof r==='object')out.push({key:rid,owner,r});});}});return out;}
 function moduleSectionLabel(moduleValue,sectionValue,fallback){
  let module=String(moduleValue||'').trim(),section=String(sectionValue||'').trim();
@@ -390,11 +402,10 @@ function moduleSectionLabel(moduleValue,sectionValue,fallback){
  return [module,section].filter(Boolean).join(', ')||fallback||'Recording';
 }
 function rows(items,columns,tableClass=''){if(!items.length)return '<div class="empty">No records found for this mentee.</div>';return '<div class="scroll"><table'+(tableClass?' class="'+tableClass+'"':'')+'><thead><tr>'+columns.map(c=>'<th>'+safe(c[0])+'</th>').join('')+'</tr></thead><tbody>'+items.map(it=>'<tr>'+columns.map(c=>'<td>'+c[1](it)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
-function findFeedbackForRecording(recId,menteeId,menteeName){
+function findFeedbackForRecording(recId,menteeKey){
  return (mentorRoot||[]).filter(x=>{
   const r=x.r,source=String(r.recording_submission_id||r.recording_id||'').trim();
-  const pid=norm(recordParticipantId(r,x.owner)),name=norm(recordName(r));
-  return source===String(recId)&&((pid&&pid===norm(menteeId))||(!pid&&name===norm(menteeName)));
+  return source===String(recId)&&matchMentee(r,x.owner,menteeKey);
  });
 }
 function flattenMentor(root,legacy){const out=[];Object.entries(obj(root)).forEach(([owner,val])=>{if(!val||typeof val!=='object')return;if(legacy){out.push({fid:owner,owner:recordParticipantId(val,owner),r:val});}else{Object.entries(val).forEach(([fid,r])=>{if(r&&typeof r==='object')out.push({fid,owner,r});});}});return out;}
@@ -655,7 +666,7 @@ function renderSelected(){
   $('selfFeedbackContent').innerHTML=fields.map(([label,value])=>'<div class=\"feedback-item\"><strong>'+safe(label)+'</strong><div class=\"value\">'+safe(value===undefined||value===null||value===''?'—':value)+'</div></div>').join('');
   $('selfFeedbackModal').hidden=false;
  }));
- const feedbackByRec=recs.map(rec=>({rec,items:findFeedbackForRecording(rec.key,pid,pname)}));
+ const feedbackByRec=recs.map(rec=>({rec,items:findFeedbackForRecording(rec.key,selectedKey)}));
  let allFeedback=[];feedbackByRec.forEach(group=>group.items.forEach(x=>allFeedback.push({rec:group.rec,fb:x.r,fid:x.fid})));
  $('mentorFeedback').innerHTML=rows(allFeedback,[
    ['Module / Section',x=>safe(moduleSectionLabel(x.rec.r.module_name||x.rec.r.module_number,x.rec.r.section,x.rec.key))],
