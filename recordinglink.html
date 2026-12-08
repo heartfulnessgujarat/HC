@@ -703,6 +703,74 @@ th,td{overflow-wrap:anywhere}
             });
         }
 
+        // Global recording sequence: only entries created by this version carry
+        // the marker. Older/dummy submissions are intentionally excluded.
+        function getLatestGlobalSequenceRecording() {
+            return Object.keys(submissionsStore)
+                .map(id => ({ id, ...(submissionsStore[id] || {}) }))
+                .filter(rec => rec.global_feedback_sequence === true)
+                .sort((a, b) => Number(b.created_at_ms || b.updated_at_ms || 0) -
+                    Number(a.created_at_ms || a.updated_at_ms || 0))[0] || null;
+        }
+
+        async function getGlobalRecordingSequenceStatus() {
+            const latest = getLatestGlobalSequenceRecording();
+            if (!latest) return { blocked: false, latest: null, count: 0, mentors: [] };
+
+            // Mentor Feedback records are stored as:
+            // form_submissions/{WORKSHOP_ID}/mentor_feedback/{mentor_owner_key}/{record_id}
+            const wsKey = workshopId.toString().trim().toUpperCase();
+            const feedbackPath = `form_submissions/${wsKey}/mentor_feedback`;
+            const feedbackSnap = await db.ref(feedbackPath).once("value");
+            const feedbackRoot = feedbackSnap.val() || {};
+            const mentorsById = {};
+
+            Object.keys(feedbackRoot).forEach(ownerKey => {
+                const ownerRecords = feedbackRoot[ownerKey] || {};
+                Object.keys(ownerRecords).forEach(recordId => {
+                    const feedback = ownerRecords[recordId];
+                    if (!feedback || typeof feedback !== "object") return;
+                    if ((feedback.recording_submission_id || "").toString().trim() !== latest.id) return;
+
+                    // A saved draft reserves a mentor slot in the existing mentor
+                    // feedback workflow, so it counts here as received feedback.
+                    const mentorId = (feedback.mentor_id || "").toString().trim().toUpperCase();
+                    if (!mentorId) return;
+                    const status = (feedback.status || "").toString().trim().toUpperCase();
+                    if (status === "DELETED" || feedback.is_deleted === true) return;
+
+                    if (!mentorsById[mentorId]) {
+                        mentorsById[mentorId] = (feedback.mentor_name || "Mentor").toString().trim() || "Mentor";
+                    }
+                });
+            });
+
+            const mentors = Object.values(mentorsById);
+            const count = Math.min(mentors.length, 2);
+            return {
+                blocked: count < 2,
+                latest,
+                count,
+                mentors
+            };
+        }
+
+        function buildGlobalRecordingSequenceMessage(sequenceStatus) {
+            const latest = sequenceStatus.latest || {};
+            const link = (latest.recording_link || "").toString().trim();
+            let message = "Kindly wait until you receive feedback from two mentors for your previously submitted recording link:";
+            if (link) message += "\n\n" + link;
+            message += "\n\nFeedback received: " + sequenceStatus.count + " of 2 mentors.";
+
+            if (sequenceStatus.count === 1) {
+                const mentorName = sequenceStatus.mentors[0] || "One mentor";
+                message += "\n\nMentor " + mentorName + " has submitted feedback. Kindly wait for feedback from one more mentor.";
+            }
+
+            message += "\n\nYou may submit your next recording link only after both mentors have submitted their feedback.";
+            return message;
+        }
+
         function submitForMentorReview(submissionId) {
             const rec = submissionsStore[submissionId];
             if (!rec) return;
@@ -972,7 +1040,7 @@ th,td{overflow-wrap:anywhere}
             document.getElementById("form-section").scrollIntoView({ behavior: "smooth" });
         }
 
-        function handleRecordingSubmit(event) {
+        async function handleRecordingSubmit(event) {
             event.preventDefault();
             if (!db) return showAlert("Database connection not ready.");
             // Do not evaluate the duplicate rule until Firebase has loaded this
@@ -1003,6 +1071,29 @@ th,td{overflow-wrap:anywhere}
             }
             if (hasDuplicateRecordingLink(recordingLink, editingId)) {
                 return showAlert("You have already entered this recording link. Please provide a different link.");
+            }
+
+            // The global sequence applies only when creating a new recording.
+            // Editing an existing entry remains available under the existing rules.
+            if (!editingId) {
+                const saveBtnForGate = document.getElementById("btn-save-recording");
+                const statusForGate = document.getElementById("form-status");
+                saveBtnForGate.disabled = true;
+                statusForGate.textContent = "Checking mentor feedback for your previous recording...";
+                statusForGate.classList.remove("hidden");
+                try {
+                    const sequenceStatus = await getGlobalRecordingSequenceStatus();
+                    saveBtnForGate.disabled = false;
+                    statusForGate.classList.add("hidden");
+                    if (sequenceStatus.blocked) {
+                        return showAlert(buildGlobalRecordingSequenceMessage(sequenceStatus));
+                    }
+                } catch (err) {
+                    console.error("Global recording sequence check failed:", err);
+                    saveBtnForGate.disabled = false;
+                    statusForGate.classList.add("hidden");
+                    return showAlert("We could not verify the mentor feedback for your previous recording. Please try again. Your next recording link has not been submitted.");
+                }
             }
 
             const ownerKey = sanitizeKey(currentProfile.ps_id || forwardedUserId || participantName);
@@ -1064,7 +1155,10 @@ th,td{overflow-wrap:anywhere}
                     updated_at_ms: Date.now(),
                     review_status: "PENDING",
                     submitted_for_review: false,
-                    notification_status: "WAITING_48_HOURS"
+                    notification_status: "WAITING_48_HOURS",
+                    // Marks fresh entries for the new global sequence interlock.
+                    // Existing dummy/historical entries without this flag are ignored.
+                    global_feedback_sequence: true
                 };
                 newRef.set(record).then(() => {
                     saveBtn.disabled = false;
