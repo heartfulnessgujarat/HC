@@ -715,7 +715,9 @@ th,td{overflow-wrap:anywhere}
 
         async function getGlobalRecordingSequenceStatus() {
             const latest = getLatestGlobalSequenceRecording();
-            if (!latest) return { blocked: false, latest: null, count: 0, mentors: [] };
+            if (!latest) {
+                return { blocked: false, latest: null, count: 0, submittedMentors: [], draftMentors: [] };
+            }
 
             // Mentor Feedback records are stored as:
             // form_submissions/{WORKSHOP_ID}/mentor_feedback/{mentor_owner_key}/{record_id}
@@ -723,7 +725,8 @@ th,td{overflow-wrap:anywhere}
             const feedbackPath = `form_submissions/${wsKey}/mentor_feedback`;
             const feedbackSnap = await db.ref(feedbackPath).once("value");
             const feedbackRoot = feedbackSnap.val() || {};
-            const mentorsById = {};
+            const submittedById = {};
+            const draftsById = {};
 
             Object.keys(feedbackRoot).forEach(ownerKey => {
                 const ownerRecords = feedbackRoot[ownerKey] || {};
@@ -732,39 +735,61 @@ th,td{overflow-wrap:anywhere}
                     if (!feedback || typeof feedback !== "object") return;
                     if ((feedback.recording_submission_id || "").toString().trim() !== latest.id) return;
 
-                    // A saved draft reserves a mentor slot in the existing mentor
-                    // feedback workflow, so it counts here as received feedback.
                     const mentorId = (feedback.mentor_id || "").toString().trim().toUpperCase();
                     if (!mentorId) return;
                     const status = (feedback.status || "").toString().trim().toUpperCase();
                     if (status === "DELETED" || feedback.is_deleted === true) return;
 
-                    if (!mentorsById[mentorId]) {
-                        mentorsById[mentorId] = (feedback.mentor_name || "Mentor").toString().trim() || "Mentor";
+                    const mentorName = (feedback.mentor_name || "Mentor").toString().trim() || "Mentor";
+                    // Only locked/finalised feedback is considered received for the
+                    // global sequence. A draft reserves a slot but does not release it.
+                    const isSubmitted = feedback.is_locked === true ||
+                        ["LOCKED", "FINALIZED", "SENT", "SUBMITTED"].includes(status);
+
+                    if (isSubmitted) {
+                        submittedById[mentorId] = mentorName;
+                        delete draftsById[mentorId];
+                    } else if (!submittedById[mentorId]) {
+                        // Keep the most recently encountered draft per distinct mentor.
+                        draftsById[mentorId] = mentorName;
                     }
                 });
             });
 
-            const mentors = Object.values(mentorsById);
-            const count = Math.min(mentors.length, 2);
+            const submittedMentors = Object.values(submittedById);
+            const draftMentors = Object.values(draftsById);
+            const count = Math.min(submittedMentors.length, 2);
             return {
                 blocked: count < 2,
                 latest,
                 count,
-                mentors
+                submittedMentors,
+                draftMentors
             };
         }
 
         function buildGlobalRecordingSequenceMessage(sequenceStatus) {
             const latest = sequenceStatus.latest || {};
             const link = (latest.recording_link || "").toString().trim();
+            const submittedMentors = sequenceStatus.submittedMentors || [];
+            const draftMentors = sequenceStatus.draftMentors || [];
             let message = "Kindly wait until you receive feedback from two mentors for your previously submitted recording link:";
             if (link) message += "\n\n" + link;
+
             message += "\n\nFeedback received: " + sequenceStatus.count + " of 2 mentors.";
 
-            if (sequenceStatus.count === 1) {
-                const mentorName = sequenceStatus.mentors[0] || "One mentor";
-                message += "\n\nMentor " + mentorName + " has submitted feedback. Kindly wait for feedback from one more mentor.";
+            if (submittedMentors.length) {
+                submittedMentors.forEach(mentorName => {
+                    message += "\n\nMentor " + mentorName + " has submitted feedback.";
+                });
+            }
+
+            if (draftMentors.length) {
+                draftMentors.forEach(mentorName => {
+                    message += "\n\nMentor " + mentorName + " has also submitted the feedback form, but it is still saved as a draft. Kindly wait until Mentor " + mentorName + " clicks \"Lock and Submit Mentor Feedback\" to make the feedback available for your review.";
+                });
+            } else if (sequenceStatus.count < 2) {
+                message += "\n\nFeedback from " + (sequenceStatus.count === 1 ? "one more mentor" : "two mentors") + " is still awaited.";
             }
 
             message += "\n\nYou may submit your next recording link only after both mentors have submitted their feedback.";
