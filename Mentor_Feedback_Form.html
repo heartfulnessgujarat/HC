@@ -1389,15 +1389,9 @@ main#main-content > div.flex.gap-2 {
             window.location.href = `index.html?${q.toString()}${hashPart}`;
         }
 
-        function isTraineeMentorRole(roleStr) {
-            const r = (roleStr || "").toString().trim().toUpperCase().replace(/[^A-Z0-9]+/g, " ");
-            return r.includes("TRAINEE MENTOR");
-        }
-
         function isMentorRole(roleStr) {
             const r = (roleStr || "").toString().trim().toUpperCase();
             return (
-                isTraineeMentorRole(r) ||
                 r === "FACILITATOR" ||
                 r === "FACILITATORS" ||
                 r === "MENTOR" ||
@@ -1406,6 +1400,32 @@ main#main-content > div.flex.gap-2 {
                 r === "TRUST & SAFETY" ||
                 r === "ADMIN"
             );
+        }
+
+        // Trainee Mentor is a facilitator role with a restricted subrole.
+        // The primary role keeps access to the portal/form; the subrole blocks feedback submission.
+        function isTraineeMentor() {
+            const rawSubrole = (
+                currentUser && (
+                    currentUser.subrole ||
+                    currentUser.sub_role ||
+                    currentUser.subRole ||
+                    currentUser.mentor_subrole ||
+                    currentUser.mentorSubrole
+                )
+            );
+            const normalizedSubrole = (rawSubrole || "")
+                .toString()
+                .trim()
+                .toUpperCase()
+                .replace(/[^A-Z0-9]+/g, " ")
+                .replace(/\\s+/g, " ")
+                .trim();
+            return normalizedSubrole === "TRAINEE MENTOR";
+        }
+
+        function showTraineeMentorRestriction() {
+            showCustomAlert("A trainee mentor can not submit mentor feedback");
         }
 
         function parseCommaList(rawStr) {
@@ -1880,8 +1900,8 @@ main#main-content > div.flex.gap-2 {
         }
 
         function collectMentorFeedbackForm() {
-            if (isTraineeMentorRole(currentUser.role)) {
-                showCustomAlert("A trainee mentor can not submit mentor feedback.");
+            if (isTraineeMentor()) {
+                showTraineeMentorRestriction();
                 return null;
             }
             const recordingId = document.getElementById("mentor-recording-select")?.value || selectedRecordingSubmissionId;
@@ -2090,9 +2110,10 @@ main#main-content > div.flex.gap-2 {
         }
 
         function selectMentorRecordingOption(recordingId) {
-            if (isTraineeMentorRole(currentUser.role)) {
+            if (isTraineeMentor()) {
                 closeMentorRecordingPicker();
-                return showCustomAlert("A trainee mentor can not submit mentor feedback.");
+                showTraineeMentorRestriction();
+                return;
             }
             const select = document.getElementById("mentor-recording-select");
             if (!select || !recordingSubmissions[recordingId]) return;
@@ -2109,7 +2130,8 @@ main#main-content > div.flex.gap-2 {
             const select = document.getElementById("mentor-recording-select");
             const list = document.getElementById("mentor-recording-picker-list");
             if (!select || !list) return;
-            const keep = selectedRecordingSubmissionId || (editingRecordId && workshopSubmissions[editingRecordId]?.recording_submission_id) || "";
+            const keep = isTraineeMentor() ? "" :
+                (selectedRecordingSubmissionId || (editingRecordId && workshopSubmissions[editingRecordId]?.recording_submission_id) || "");
             select.innerHTML = '<option value="">-- Select a submitted recording --</option>';
             list.innerHTML = "";
             const sortedRecordings = Object.keys(recordingSubmissions).map(id => ({id, ...recordingSubmissions[id]}))
@@ -2127,7 +2149,7 @@ main#main-content > div.flex.gap-2 {
                 const option = document.createElement("option");
                 option.value = r.id;
                 option.textContent = getRecordingOptionDisplayText(r) + (state.statusText ? " — " + state.statusText : "");
-                option.disabled = state.disabled;
+                option.disabled = isTraineeMentor() ? false : state.disabled;
                 select.appendChild(option);
 
                 const item = document.createElement("button");
@@ -2136,7 +2158,7 @@ main#main-content > div.flex.gap-2 {
                 item.dataset.recordingId = r.id;
                 item.setAttribute("role", "option");
                 item.setAttribute("aria-selected", "false");
-                item.disabled = state.disabled;
+                item.disabled = isTraineeMentor() ? false : state.disabled;
                 item.onclick = () => selectMentorRecordingOption(r.id);
 
                 const main = document.createElement("span");
@@ -2212,8 +2234,8 @@ main#main-content > div.flex.gap-2 {
         }
 
         function handleFormSubmit() {
-            if (isTraineeMentorRole(currentUser.role)) {
-                return showCustomAlert("A trainee mentor can not submit mentor feedback.");
+            if (isTraineeMentor()) {
+                return showTraineeMentorRestriction();
             }
             if (!isMentorRole(currentUser.role)) {
                 return showCustomAlert("Please sign in as a Facilitator / Mentor.");
@@ -2374,6 +2396,9 @@ main#main-content > div.flex.gap-2 {
         }
 
         function confirmLockRecord(recId) {
+            if (isTraineeMentor()) {
+                return showTraineeMentorRestriction();
+            }
             const rec = workshopSubmissions[recId];
             if (!rec) return;
             if (isRecordLocked(rec)) return showCustomAlert("This mentor feedback has already been locked and finalised.");
