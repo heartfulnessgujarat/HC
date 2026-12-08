@@ -364,6 +364,46 @@ main#main-content > div.flex.gap-2 {
 }
 </style>
 
+
+<style id="hc-mentor-recording-custom-picker">
+/* Custom recording picker: same width as the original form control, with wrapped option text. */
+.hc-recording-picker { min-width: 0; }
+.hc-recording-picker-button {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 38px; box-sizing: border-box; white-space: normal;
+  overflow-wrap: anywhere; color: #1f2937; line-height: 1.45;
+}
+.hc-recording-picker-button:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 1px; }
+.hc-recording-picker-button #mentor-recording-picker-label { min-width: 0; flex: 1 1 auto; }
+.hc-recording-picker-chevron { flex: 0 0 auto; color: #4b5563; }
+.hc-recording-picker-list {
+  position: absolute; top: calc(100% + 2px); left: 0; right: 0; width: 100%;
+  max-height: 340px; overflow-y: auto; overflow-x: hidden; z-index: 1000;
+  box-sizing: border-box; border: 1px solid #a5b4fc; border-radius: 7px;
+  background: #fff; box-shadow: 0 8px 20px rgba(31,41,55,.18);
+}
+.hc-recording-picker-list.hidden { display: none !important; }
+.hc-recording-picker-option {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(150px,28%); gap: 10px;
+  width: 100%; min-width: 0; box-sizing: border-box; padding: 9px 10px;
+  border: 0; border-bottom: 1px solid #e5e7eb; background: #fff; color: #1f2937;
+  text-align: left; font: inherit; line-height: 1.4; white-space: normal; cursor: pointer;
+}
+.hc-recording-picker-option:last-child { border-bottom: 0; }
+.hc-recording-picker-option:hover:not(:disabled), .hc-recording-picker-option:focus-visible:not(:disabled) { background: #eef2ff; outline: none; }
+.hc-recording-picker-option:disabled { color: #6b7280; background: #f9fafb; cursor: not-allowed; }
+.hc-recording-picker-main, .hc-recording-picker-status { min-width: 0; overflow-wrap: anywhere; word-break: normal; white-space: normal; }
+.hc-recording-picker-main { display: flex; flex-direction: column; gap: 2px; }
+.hc-recording-picker-main-line { overflow-wrap: anywhere; }
+.hc-recording-picker-status { align-self: center; font-size: 10px; color: #6b7280; }
+.hc-recording-picker-option.is-selected { background: #eef2ff; }
+.hc-recording-picker-empty { padding: 10px; color: #6b7280; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .hc-recording-picker-option { grid-template-columns: minmax(0,1fr); gap: 5px; }
+  .hc-recording-picker-status { align-self: stretch; padding-top: 4px; border-top: 1px dashed #e5e7eb; }
+}
+</style>
+
 </head>
 
 <body class="bg-gray-50 min-h-screen flex flex-col justify-between text-xs sm:text-sm text-gray-800">
@@ -425,10 +465,17 @@ main#main-content > div.flex.gap-2 {
 
             <!-- Recording-based mentor feedback: all identifying/session metadata is inherited from the participant's submitted recording. -->
             <div class="hc-recording-card border border-indigo-200 rounded-lg p-2.5 bg-indigo-50/50 space-y-1.5">
-                <label for="mentor-recording-select" class="block font-bold text-indigo-900">1. Select the Recording Link submission to review <span class="text-red-600">*</span></label>
-                <select id="mentor-recording-select" onchange="handleMentorRecordingSelectionChange()" class="w-full px-3 py-2 border border-indigo-300 rounded-md bg-white text-xs">
-                    <option value="">Loading submitted recordings...</option>
-                </select>
+                <label for="mentor-recording-picker-button" class="block font-bold text-indigo-900">1. Select the Recording Link submission to review <span class="text-red-600">*</span></label>
+                <div id="mentor-recording-picker" class="hc-recording-picker relative w-full">
+                    <select id="mentor-recording-select" class="hidden" aria-hidden="true" tabindex="-1">
+                        <option value="">Loading submitted recordings...</option>
+                    </select>
+                    <button type="button" id="mentor-recording-picker-button" class="hc-recording-picker-button w-full px-3 py-2 border border-indigo-300 rounded-md bg-white text-xs text-left" aria-haspopup="listbox" aria-expanded="false" onclick="toggleMentorRecordingPicker()">
+                        <span id="mentor-recording-picker-label">Loading submitted recordings...</span>
+                        <span class="hc-recording-picker-chevron" aria-hidden="true">▾</span>
+                    </button>
+                    <div id="mentor-recording-picker-list" class="hc-recording-picker-list hidden" role="listbox" aria-label="Submitted recording links"></div>
+                </div>
                 <div id="mentor-recording-empty-state" class="hidden rounded-md border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-relaxed text-amber-900" role="status" aria-live="polite"></div>
                 <div id="mentor-recording-details" class="hidden bg-white border border-indigo-100 rounded p-2.5 text-xs space-y-1"></div>
                 <div id="mentor-recording-status" class="hidden text-[11px] font-semibold rounded p-2"></div>
@@ -1980,29 +2027,130 @@ main#main-content > div.flex.gap-2 {
             });
         }
 
+        function getRecordingOptionStatus(r) {
+            const prior = mentorFeedbackForRecording(r.id, editingRecordId || "");
+            const slotCount = countMentorFeedbackSlots(mentorFeedbackSlotsByRecording[r.id]);
+            const limitReached = slotCount >= 2;
+            const statusText = limitReached
+                ? "Two mentors have already given their feedback for this recording link, hence this recording link is disabled"
+                : (prior ? (isRecordLocked(prior) ? "Mentor feedback finalised" : "Draft exists; edit from Submissions") : "");
+            const canSelect = !limitReached && !prior;
+            const canSelectCurrentEdit = prior && prior.id === editingRecordId && !limitReached;
+            return {prior, slotCount, limitReached, statusText, disabled: !canSelect && !canSelectCurrentEdit};
+        }
+
+        function getRecordingOptionDisplayText(r) {
+            return `Recording date: ${r.recording_date || "Date unavailable"} | Link submitted: ${formatRecordingSubmissionTimestamp(r)} | ${r.module_name || "Module"} | ${r.section || "Section"} | ${r.participant_name || r.ps_name || "Participant"}`;
+        }
+
+        function syncMentorRecordingPickerSelection() {
+            const select = document.getElementById("mentor-recording-select");
+            const label = document.getElementById("mentor-recording-picker-label");
+            const list = document.getElementById("mentor-recording-picker-list");
+            if (!select || !label) return;
+            const selectedId = select.value || "";
+            if (!selectedId || !recordingSubmissions[selectedId]) {
+                label.textContent = select.options[0]?.textContent || "-- Select a submitted recording --";
+            } else {
+                const r = recordingSubmissions[selectedId];
+                label.textContent = getRecordingOptionDisplayText(r);
+            }
+            if (list) {
+                list.querySelectorAll(".hc-recording-picker-option").forEach(button => {
+                    button.classList.toggle("is-selected", button.dataset.recordingId === selectedId);
+                    button.setAttribute("aria-selected", button.dataset.recordingId === selectedId ? "true" : "false");
+                });
+            }
+        }
+
+        function closeMentorRecordingPicker() {
+            const list = document.getElementById("mentor-recording-picker-list");
+            const button = document.getElementById("mentor-recording-picker-button");
+            if (list) list.classList.add("hidden");
+            if (button) button.setAttribute("aria-expanded", "false");
+        }
+
+        function toggleMentorRecordingPicker() {
+            const list = document.getElementById("mentor-recording-picker-list");
+            const button = document.getElementById("mentor-recording-picker-button");
+            if (!list || !button) return;
+            const shouldOpen = list.classList.contains("hidden");
+            list.classList.toggle("hidden", !shouldOpen);
+            button.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+        }
+
+        function selectMentorRecordingOption(recordingId) {
+            const select = document.getElementById("mentor-recording-select");
+            if (!select || !recordingSubmissions[recordingId]) return;
+            const option = Array.from(select.options).find(item => item.value === recordingId);
+            if (!option || option.disabled) return;
+            select.value = recordingId;
+            selectedRecordingSubmissionId = recordingId;
+            syncMentorRecordingPickerSelection();
+            closeMentorRecordingPicker();
+            handleMentorRecordingSelectionChange();
+        }
+
         function renderMentorRecordingOptions() {
             const select = document.getElementById("mentor-recording-select");
-            if (!select) return;
+            const list = document.getElementById("mentor-recording-picker-list");
+            if (!select || !list) return;
             const keep = selectedRecordingSubmissionId || (editingRecordId && workshopSubmissions[editingRecordId]?.recording_submission_id) || "";
             select.innerHTML = '<option value="">-- Select a submitted recording --</option>';
-            Object.keys(recordingSubmissions).map(id => ({id, ...recordingSubmissions[id]}))
-                .sort((a, b) => getRecordingSubmissionTimestampMs(b) - getRecordingSubmissionTimestampMs(a))
-                .forEach(r => {
-                    const prior = mentorFeedbackForRecording(r.id, editingRecordId || "");
-                    const slotCount = countMentorFeedbackSlots(mentorFeedbackSlotsByRecording[r.id]);
-                    const limitReached = slotCount >= 2;
-                    const option = document.createElement("option");
-                    option.value = r.id;
-                    option.textContent = `Recording date: ${r.recording_date || "Date unavailable"} | Link submitted: ${formatRecordingSubmissionTimestamp(r)} | ${r.module_name || "Module"} | ${r.section || "Section"} | ${r.participant_name || r.ps_name || "Participant"}` +
-                        (limitReached
-                            ? " — Two mentors have already given their feedback for this recording link, hence this recording link is disabled"
-                            : (prior ? (isRecordLocked(prior) ? " — Mentor feedback finalised" : " — Draft exists; edit from Submissions") : ""));
-                    if (limitReached || prior) option.disabled = true;
-                    if (prior && prior.id === editingRecordId && !limitReached) option.disabled = false;
-                    select.appendChild(option);
-                });
+            list.innerHTML = "";
+            const sortedRecordings = Object.keys(recordingSubmissions).map(id => ({id, ...recordingSubmissions[id]}))
+                .sort((a, b) => getRecordingSubmissionTimestampMs(b) - getRecordingSubmissionTimestampMs(a));
+
+            if (!sortedRecordings.length) {
+                const empty = document.createElement("div");
+                empty.className = "hc-recording-picker-empty";
+                empty.textContent = "No submitted recordings are available.";
+                list.appendChild(empty);
+            }
+
+            sortedRecordings.forEach(r => {
+                const state = getRecordingOptionStatus(r);
+                const option = document.createElement("option");
+                option.value = r.id;
+                option.textContent = getRecordingOptionDisplayText(r) + (state.statusText ? " — " + state.statusText : "");
+                option.disabled = state.disabled;
+                select.appendChild(option);
+
+                const item = document.createElement("button");
+                item.type = "button";
+                item.className = "hc-recording-picker-option";
+                item.dataset.recordingId = r.id;
+                item.setAttribute("role", "option");
+                item.setAttribute("aria-selected", "false");
+                item.disabled = state.disabled;
+                item.onclick = () => selectMentorRecordingOption(r.id);
+
+                const main = document.createElement("span");
+                main.className = "hc-recording-picker-main";
+                const recordingDate = document.createElement("span");
+                recordingDate.className = "hc-recording-picker-main-line";
+                recordingDate.textContent = "Recording date: " + (r.recording_date || "Date unavailable");
+                const submissionDate = document.createElement("span");
+                submissionDate.className = "hc-recording-picker-main-line";
+                submissionDate.textContent = "Link submitted: " + formatRecordingSubmissionTimestamp(r);
+                const metadata = document.createElement("span");
+                metadata.className = "hc-recording-picker-main-line";
+                metadata.textContent = `${r.module_name || "Module"} | ${r.section || "Section"} | ${r.participant_name || r.ps_name || "Participant"}`;
+                main.append(recordingDate, submissionDate, metadata);
+                item.appendChild(main);
+
+                if (state.statusText) {
+                    const status = document.createElement("span");
+                    status.className = "hc-recording-picker-status";
+                    status.textContent = state.statusText;
+                    item.appendChild(status);
+                }
+                list.appendChild(item);
+            });
+
             if (keep && recordingSubmissions[keep]) { select.value = keep; selectedRecordingSubmissionId = keep; }
             else { select.value = ""; selectedRecordingSubmissionId = ""; }
+            syncMentorRecordingPickerSelection();
 
             const emptyState = document.getElementById("mentor-recording-empty-state");
             if (emptyState) {
@@ -2158,6 +2306,7 @@ main#main-content > div.flex.gap-2 {
             document.getElementById("mentor-mentee-select").value = "";
             selectedRecordingSubmissionId = "";
             const recordingSelect = document.getElementById("mentor-recording-select"); if (recordingSelect) recordingSelect.value = "";
+            syncMentorRecordingPickerSelection();
             handleMentorRecordingSelectionChange();
             document.getElementById("session-date").value = "";
             ["module_section", "module_number", "va_within_frame", "va_visible_audible", "tech_multitask", "tech_pptx", "cp_chat", "cp_concept", "cp_walking_talk", "tm_check_focus", "tm_check_agreement", "presentation_recommendation"].forEach(name => {
@@ -2183,6 +2332,7 @@ main#main-content > div.flex.gap-2 {
             document.getElementById("btn-submit-form").innerText = "Update Draft Mentor Feedback";
             selectedRecordingSubmissionId = rec.recording_submission_id || "";
             const recordingSelect = document.getElementById("mentor-recording-select"); if (recordingSelect) recordingSelect.value = selectedRecordingSubmissionId;
+            syncMentorRecordingPickerSelection();
             handleMentorRecordingSelectionChange();
             document.getElementById("mentor-mentee-select").value = rec.mentee_key || "";
             document.getElementById("session-date").value = rec.session_date || "";
@@ -2690,6 +2840,13 @@ main#main-content > div.flex.gap-2 {
 
         window.addEventListener("resize", syncFixedHeaderOffset);
         window.addEventListener("DOMContentLoaded", () => {
+            document.addEventListener("click", event => {
+                const picker = document.getElementById("mentor-recording-picker");
+                if (picker && !picker.contains(event.target)) closeMentorRecordingPicker();
+            });
+            document.addEventListener("keydown", event => {
+                if (event.key === "Escape") closeMentorRecordingPicker();
+            });
             initApp();
             syncFixedHeaderOffset();
         });
