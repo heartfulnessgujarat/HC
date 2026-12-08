@@ -1954,20 +1954,46 @@ main#main-content > div.flex.gap-2 {
                 ) || null;
         }
 
+        // Use the actual Recording Link submission timestamp (not the date on
+        // which the mentee recorded the presentation) for mentor-list ordering.
+        function getRecordingSubmissionTimestampMs(recording) {
+            if (!recording || typeof recording !== "object") return 0;
+            const timestamp = Number(recording.created_at_ms);
+            if (Number.isFinite(timestamp) && timestamp > 0) return timestamp;
+            const createdAt = recording.created_at;
+            if (createdAt !== null && createdAt !== undefined && createdAt !== "") {
+                const parsed = Date.parse(createdAt);
+                if (Number.isFinite(parsed)) return parsed;
+                const numeric = Number(createdAt);
+                if (Number.isFinite(numeric) && numeric > 0) return numeric;
+            }
+            return 0;
+        }
+
+        function formatRecordingSubmissionTimestamp(recording) {
+            const timestamp = getRecordingSubmissionTimestampMs(recording);
+            if (!timestamp) return "Submission timestamp unavailable";
+            return new Date(timestamp).toLocaleString("en-IN", {
+                day: "2-digit", month: "2-digit", year: "numeric",
+                hour: "2-digit", minute: "2-digit", second: "2-digit",
+                hour12: true
+            });
+        }
+
         function renderMentorRecordingOptions() {
             const select = document.getElementById("mentor-recording-select");
             if (!select) return;
             const keep = selectedRecordingSubmissionId || (editingRecordId && workshopSubmissions[editingRecordId]?.recording_submission_id) || "";
             select.innerHTML = '<option value="">-- Select a submitted recording --</option>';
             Object.keys(recordingSubmissions).map(id => ({id, ...recordingSubmissions[id]}))
-                .sort((a,b) => Number(b.created_at_ms || b.created_at || 0) - Number(a.created_at_ms || a.created_at || 0))
+                .sort((a, b) => getRecordingSubmissionTimestampMs(b) - getRecordingSubmissionTimestampMs(a))
                 .forEach(r => {
                     const prior = mentorFeedbackForRecording(r.id, editingRecordId || "");
                     const slotCount = countMentorFeedbackSlots(mentorFeedbackSlotsByRecording[r.id]);
                     const limitReached = slotCount >= 2;
                     const option = document.createElement("option");
                     option.value = r.id;
-                    option.textContent = `${r.recording_date || "Date unavailable"} | ${r.module_name || "Module"} | ${r.section || "Section"} | ${r.participant_name || r.ps_name || "Participant"}` +
+                    option.textContent = `Recording date: ${r.recording_date || "Date unavailable"} | Link submitted: ${formatRecordingSubmissionTimestamp(r)} | ${r.module_name || "Module"} | ${r.section || "Section"} | ${r.participant_name || r.ps_name || "Participant"}` +
                         (limitReached
                             ? " — Two mentors have already given their feedback for this recording link, hence this recording link is disabled"
                             : (prior ? (isRecordLocked(prior) ? " — Mentor feedback finalised" : " — Draft exists; edit from Submissions") : ""));
@@ -1997,6 +2023,7 @@ main#main-content > div.flex.gap-2 {
             const mentee = findMenteeForRecording(r);
             details.innerHTML = `<div><b>Mentee:</b> ${escapeHtml(r.participant_name || r.ps_name || (mentee && mentee.name) || "N/A")}</div>` +
                 `<div><b>Recording Date:</b> ${escapeHtml(r.recording_date || "N/A")}</div>` +
+                `<div><b>Recording Link Submitted:</b> ${escapeHtml(formatRecordingSubmissionTimestamp(r))}</div>` +
                 `<div><b>Module:</b> ${escapeHtml(r.module_name || r.module_number || "N/A")}</div>` +
                 `<div><b>Section:</b> ${escapeHtml(r.section || "N/A")}</div>` +
                 `<div><b>Recording:</b> ${(r.recording_link || r.link) ? `<a class="text-indigo-700 underline break-all" href="${escapeHtml(r.recording_link || r.link)}" target="_blank" rel="noopener">Open recording</a>` : "N/A"}</div>`;
