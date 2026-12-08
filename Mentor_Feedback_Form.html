@@ -1389,9 +1389,15 @@ main#main-content > div.flex.gap-2 {
             window.location.href = `index.html?${q.toString()}${hashPart}`;
         }
 
+        function isTraineeMentorRole(roleStr) {
+            const r = (roleStr || "").toString().trim().toUpperCase().replace(/[^A-Z0-9]+/g, " ");
+            return r.includes("TRAINEE MENTOR");
+        }
+
         function isMentorRole(roleStr) {
             const r = (roleStr || "").toString().trim().toUpperCase();
             return (
+                isTraineeMentorRole(r) ||
                 r === "FACILITATOR" ||
                 r === "FACILITATORS" ||
                 r === "MENTOR" ||
@@ -1874,6 +1880,10 @@ main#main-content > div.flex.gap-2 {
         }
 
         function collectMentorFeedbackForm() {
+            if (isTraineeMentorRole(currentUser.role)) {
+                showCustomAlert("A trainee mentor can not submit mentor feedback.");
+                return null;
+            }
             const recordingId = document.getElementById("mentor-recording-select")?.value || selectedRecordingSubmissionId;
             const recording = recordingSubmissions[recordingId];
             if (!recordingId || !recording) {
@@ -2080,6 +2090,10 @@ main#main-content > div.flex.gap-2 {
         }
 
         function selectMentorRecordingOption(recordingId) {
+            if (isTraineeMentorRole(currentUser.role)) {
+                closeMentorRecordingPicker();
+                return showCustomAlert("A trainee mentor can not submit mentor feedback.");
+            }
             const select = document.getElementById("mentor-recording-select");
             if (!select || !recordingSubmissions[recordingId]) return;
             const option = Array.from(select.options).find(item => item.value === recordingId);
@@ -2198,6 +2212,9 @@ main#main-content > div.flex.gap-2 {
         }
 
         function handleFormSubmit() {
+            if (isTraineeMentorRole(currentUser.role)) {
+                return showCustomAlert("A trainee mentor can not submit mentor feedback.");
+            }
             if (!isMentorRole(currentUser.role)) {
                 return showCustomAlert("Please sign in as a Facilitator / Mentor.");
             }
